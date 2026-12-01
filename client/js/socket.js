@@ -37,22 +37,29 @@ async function apiPost(path, body) {
             const byId = id => room.players.find(p => p.id === id)?.name || '';
             const mine = room.awaiting.includes(me);
             const btn = (cls, label, fn) => `<button onclick="${fn}" class="${cls} text-white px-4 py-2 rounded-xl font-black">${label}</button>`;
+            const actionNames = currentLanguage === 'ar'
+                ? { income: 'الدخل', foreign_aid: 'المساعدة الخارجية', coup: 'انقلاب', tax: 'الضريبة', assassinate: 'الاغتيال', steal: 'السرقة', exchange: 'التبادل' }
+                : { income: 'Income', foreign_aid: 'Foreign Aid', coup: 'Coup', tax: 'Tax', assassinate: 'Assassinate', steal: 'Steal', exchange: 'Exchange' };
+            const latestEvent = room.log?.[0] ? `آخر حدث: ${room.log[0]}` : '';
             let title = '', desc = '', html = '';
             if (ph === 'ACTION_CHALLENGE' && pa) {
-                title = `${byId(pa.actorId)} يدّعي ${characterName(pa.claimedChar)}`;
-                desc = mine ? 'هل تصدّقه؟ يمكنك تحدّي الادعاء أو الموافقة.' : 'بانتظار ردود اللاعبين...';
+                title = `${byId(pa.actorId)} نفّذ: ${actionNames[pa.type] || pa.type}`;
+                desc = `${currentLanguage === 'ar' ? 'يدّعي بأنه' : 'Claims'} ${characterName(pa.claimedChar)}${pa.targetId ? ` — ${currentLanguage === 'ar' ? 'الهدف:' : 'Target:'} ${byId(pa.targetId)}` : ''}. ${mine ? (currentLanguage === 'ar' ? 'هل تصدّقه؟ يمكنك التحدّي أو الموافقة.' : 'Believe it or challenge?') : (currentLanguage === 'ar' ? 'بانتظار ردود اللاعبين...' : 'Waiting for player responses...')}`;
                 if (mine) html = btn('bg-red-700 hover:bg-red-600', '⚔️ تحدّي', "netPost('/api/respond',{decision:'challenge'})") + btn('bg-slate-700 hover:bg-slate-600', '✅ موافقة', "netPost('/api/respond',{decision:'pass'})");
             } else if (ph === 'BLOCK_RESPONSE' && pa) {
                 const opts = pa.type === 'foreign_aid' ? ['duke'] : pa.type === 'assassinate' ? ['contessa'] : ['captain', 'ambassador'];
-                title = pa.type === 'foreign_aid' ? `${byId(pa.actorId)} يطلب مساعدة خارجية` : `${byId(pa.actorId)} يستهدف ${byId(pa.targetId)}`;
-                desc = mine ? 'هل تريد الصدّ؟ (قد يتحدّاك الآخرون)' : 'بانتظار قرار الصدّ...';
+                title = `${byId(pa.actorId)} نفّذ: ${actionNames[pa.type] || pa.type}`;
+                desc = pa.targetId
+                    ? `${currentLanguage === 'ar' ? 'الهدف:' : 'Target:'} ${byId(pa.targetId)}. ${mine ? (currentLanguage === 'ar' ? 'هل تريد الصدّ؟' : 'Do you want to block?') : (currentLanguage === 'ar' ? 'بانتظار قرار الصدّ...' : 'Waiting for a block decision...')}`
+                    : `${mine ? (currentLanguage === 'ar' ? 'هل تريد الصدّ؟' : 'Do you want to block?') : (currentLanguage === 'ar' ? 'بانتظار قرار الصدّ...' : 'Waiting for a block decision...')}`;
                 if (mine) html = opts.map(c => btn('bg-sky-700 hover:bg-sky-600', `🛡️ صدّ بـ${characterName(c)}`, `netPost('/api/block',{char:'${c}'})`)).join('') + btn('bg-slate-700 hover:bg-slate-600', 'لا صدّ', "netPost('/api/respond',{decision:'pass'})");
             } else if (ph === 'BLOCK_CHALLENGE' && pa) {
                 title = `${byId(pa.blockerId)} يصدّ مدّعياً ${characterName(pa.blockChar)}`;
-                desc = mine ? 'هل تصدّق الصدّ؟' : 'بانتظار ردود اللاعبين...';
+                desc = `${latestEvent}. ${mine ? (currentLanguage === 'ar' ? 'هل تصدّق الصدّ؟' : 'Do you believe the block?') : (currentLanguage === 'ar' ? 'بانتظار ردود اللاعبين...' : 'Waiting for player responses...')}`;
                 if (mine) html = btn('bg-red-700 hover:bg-red-600', '⚔️ تحدّي الصدّ', "netPost('/api/respond',{decision:'challenge'})") + btn('bg-slate-700 hover:bg-slate-600', '✅ قبول الصدّ', "netPost('/api/respond',{decision:'pass'})");
             } else if (ph === 'LOSE_INFLUENCE') {
                 title = 'كشف نفوذ'; desc = `بانتظار ${byId(room.pendingInfluence?.playerId)} ليختار البطاقة.`;
+                if (latestEvent) desc = `${latestEvent}. ${desc}`;
             } else if (ph === 'EXCHANGE_SELECTION') {
                 title = 'تبادل السفير'; desc = 'بانتظار اللاعب ليختار بطاقاته.';
             } else return false;
@@ -147,7 +154,10 @@ async function apiPost(path, body) {
                 } else if (!renderReactions(room, me)) {
                     controls.classList.add('hidden'); controls.classList.remove('flex');
                     const turnName = room.players.find(p => p.id === room.turnPlayerId)?.name || '';
-                    updateStage(`الدور الحالي: ${turnName}`, room.turnPlayerId === me ? 'دورك الآن — اختر حركتك.' : 'بانتظار حركة اللاعب...');
+                    const latestEvent = room.log?.[0] ? `آخر حدث: ${room.log[0]}` : '';
+                    updateStage(`الدور الحالي: ${turnName}`,
+                        `${room.turnPlayerId === me ? 'دورك الآن — اختر حركتك.' : 'بانتظار حركة اللاعب...'}` +
+                        (latestEvent ? ` • ${latestEvent}` : ''));
                 }
 
                 // server log (newest first on the server)

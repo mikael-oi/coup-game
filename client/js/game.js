@@ -490,6 +490,10 @@
             challenger.speech = L('أتحداك! اكشف أوراقك!', 'I challenge you! Reveal your card!');
             SFX.challenge();
             addLog(L(`🔍 <strong>${challenger.name}</strong> يتحدى ادعاء <strong>${claimant.name}</strong> (${characterName(claimedChar)})!`, `🔍 <strong>${challenger.name}</strong> challenges <strong>${claimant.name}</strong>'s claim (${characterName(claimedChar)})!`), 'text-red-400 font-bold');
+            updateStage(
+                L(`تحدّي من ${challenger.name}!`, `${challenger.name} issued a challenge!`),
+                L(`${challenger.name} طلب كشف بطاقة ${characterName(claimedChar)} من ${claimant.name}.`, `${challenger.name} demands that ${claimant.name} reveal ${characterName(claimedChar)}.`)
+            );
             renderAll();
 
             // Check if claimant actually holds an unrevealed copy of claimedChar
@@ -500,6 +504,10 @@
                     // CLAIMANT WAS TRUTHFUL!
                     claimant.speech = L(`هذه هي بطاقة ${characterName(claimedChar)}!`, `Here is my ${characterName(claimedChar)}!`);
                     addLog(L(`✅ <strong>${claimant.name}</strong> كان صادقاً وكشف <strong>${characterName(claimedChar)}</strong>!`, `✅ <strong>${claimant.name}</strong> was honest and revealed the <strong>${characterName(claimedChar)}</strong>!`), 'text-emerald-400');
+                    updateStage(
+                        L('الادعاء كان صادقاً!', 'The claim was truthful!'),
+                        L(`${claimant.name} يملك فعلاً بطاقة ${characterName(claimedChar)}. يخسر المتحدّي نفوذاً.`, `${claimant.name} does hold ${characterName(claimedChar)}. The challenger loses influence.`)
+                    );
 
                     // Claimant shuffles revealed card back into deck and draws a new one
                     state.deck.push(claimant.cards[matchingCardIndex].char);
@@ -523,6 +531,10 @@
                     // CLAIMANT WAS BLUFFING (CAUGHT LYING)!
                     claimant.speech = L('تباً... لقد كُشفت!', 'Damn... I was caught!');
                     addLog(L(`❌ <strong>${claimant.name}</strong> كان يخدع ولا يملك <strong>${characterName(claimedChar)}</strong>!`, `❌ <strong>${claimant.name}</strong> was bluffing and has no <strong>${characterName(claimedChar)}</strong>!`), 'text-red-400 font-bold');
+                    updateStage(
+                        L('تم كشف الخداع!', 'The bluff was exposed!'),
+                        L(`${claimant.name} لا يملك بطاقة ${characterName(claimedChar)}. يخسر النفوذ وتلغي الحركة.`, `${claimant.name} does not hold ${characterName(claimedChar)}. They lose influence and the action is cancelled.`)
+                    );
                     renderAll();
 
                     // Claimant loses 1 influence, AND their action/block FAILS!
@@ -561,6 +573,7 @@
                     actor.coins += 1;
                     SFX.coin();
                     addLog(L(`🪙 حصل <strong>${actor.name}</strong> على عملة واحدة (الدخل).`, `🪙 <strong>${actor.name}</strong> took 1 coin (Income).`), 'text-slate-200');
+                    updateStage(L('تم تنفيذ الدخل', 'Income resolved'), L(`حصل ${actor.name} على عملة واحدة.`, `${actor.name} received 1 coin.`));
                     renderAll();
                     later(nextTurn, 700);
                     break;
@@ -569,6 +582,7 @@
                     actor.coins += 2;
                     SFX.coin();
                     addLog(L(`🪙 حصل <strong>${actor.name}</strong> على عملتين (مساعدة خارجية).`, `🪙 <strong>${actor.name}</strong> took 2 coins (Foreign Aid).`), 'text-slate-200');
+                    updateStage(L('نجحت المساعدة الخارجية', 'Foreign Aid resolved'), L(`حصل ${actor.name} على عملتين.`, `${actor.name} received 2 coins.`));
                     renderAll();
                     later(nextTurn, 700);
                     break;
@@ -577,6 +591,7 @@
                     actor.coins += 3;
                     SFX.coin();
                     addLog(L(`👑 حصل <strong>${actor.name}</strong> على 3 عملات (ضريبة الدوق).`, `👑 <strong>${actor.name}</strong> collected 3 coins (Duke's tax).`), 'text-purple-300');
+                    updateStage(L('نجحت ضريبة الدوق', 'Duke tax resolved'), L(`حصل ${actor.name} على 3 عملات.`, `${actor.name} received 3 coins.`));
                     renderAll();
                     later(nextTurn, 700);
                     break;
@@ -588,6 +603,7 @@
                         actor.coins += stolen;
                         SFX.coin();
                         addLog(L(`⚓ سرق <strong>${actor.name}</strong> ${stolen} عملة من <strong>${target.name}</strong>!`, `⚓ <strong>${actor.name}</strong> stole ${stolen} coin(s) from <strong>${target.name}</strong>!`), 'text-sky-300');
+                        updateStage(L('نجحت السرقة', 'Steal resolved'), L(`سرق ${actor.name} ${stolen} عملة من ${target.name}.`, `${actor.name} stole ${stolen} coin(s) from ${target.name}.`));
                     }
                     renderAll();
                     later(nextTurn, 700);
@@ -596,6 +612,7 @@
                 case 'coup':
                     if (target && !target.eliminated) {
                         addLog(L(`💥 نفّذ <strong>${actor.name}</strong> انقلاباً ساحقاً ضد <strong>${target.name}</strong>!`, `💥 <strong>${actor.name}</strong> launched a Coup against <strong>${target.name}</strong>!`), 'text-red-400 font-bold');
+                        updateStage(L('تم تنفيذ الانقلاب', 'Coup resolved'), L(`${actor.name} نفّذ انقلاباً ضد ${target.name}. يجب عليه كشف نفوذ.`, `${actor.name} launched a Coup against ${target.name}. ${target.name} must lose influence.`));
                         promptLoseInfluence(target.id, L(`نفّذ ${actor.name} انقلاباً ضدك!`, `${actor.name} launched a Coup against you!`), () => nextTurn());
                     } else {
                         nextTurn();
@@ -605,6 +622,7 @@
                 case 'assassinate':
                     if (target && !target.eliminated) {
                         addLog(L(`🗡️ نجح اغتيال <strong>${actor.name}</strong> ضد <strong>${target.name}</strong>!`, `🗡️ <strong>${actor.name}</strong>'s assassination of <strong>${target.name}</strong> succeeds!`), 'text-red-400 font-bold');
+                        updateStage(L('نجح الاغتيال', 'Assassination resolved'), L(`${actor.name} اغتال ${target.name}. يجب عليه كشف نفوذ.`, `${actor.name} assassinated ${target.name}. ${target.name} must lose influence.`));
                         promptLoseInfluence(target.id, L(`تم اغتيالك بواسطة ${actor.name}!`, `You were assassinated by ${actor.name}!`), () => nextTurn());
                     } else {
                         nextTurn();
