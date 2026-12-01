@@ -815,7 +815,7 @@ body.table-theme > header { z-index: 30; }
         left: 50%;
         z-index: 7;
         width: 520px;
-        height: 108px;
+        height: 132px;
         padding: 7px 14px;
         transform: translateX(-50%);
         border-color: rgba(93, 222, 255, .28);
@@ -827,9 +827,10 @@ body.table-theme > header { z-index: 30; }
         margin-top: 0;
     }
 
-    #stage-title { font-size: 15px; line-height: 1.15; }
-    #stage-desc { font-size: 12px; line-height: 1.25; }
-    #reaction-controls { gap: 6px; }
+    #stage-title { font-size: 14px; line-height: 1.1; max-height: 16px; overflow: hidden; }
+    #stage-desc { font-size: 11px; line-height: 1.25; max-height: 28px; overflow: hidden; }
+    #reaction-controls { gap: 6px; height: 38px; align-items: center; }
+    #reaction-controls button { min-height: 36px; padding: 7px 14px; }
 
     #human-section {
         position: absolute;

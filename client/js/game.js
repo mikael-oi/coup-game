@@ -353,8 +353,8 @@ function startLocalDecisionTimer(callback) {
                 ? `الدور الحالي: ${actor.name}`
                 : `Current turn: ${actor.name}`;
             const desc = currentLanguage === 'ar'
-                ? `أعلن ${actor.name} ${getMetaName(meta)}${target ? ` ضد ${target.name}` : ''} (يدّعي ${characterName(meta.char)})`
-                : `${actor.name} declared ${getMetaName(meta)}${target ? ` against ${target.name}` : ''} (claims ${characterName(meta.char)})`;
+                ? `${getMetaName(meta)}${target ? ` ضد ${target.name}` : ''} • يدّعي ${characterName(meta.char)}`
+                : `${getMetaName(meta)}${target ? ` against ${target.name}` : ''} • claims ${characterName(meta.char)}`;
 
             if (act.actorId !== 0 && !state.players[0].eliminated) {
                 updateStage(title, desc);
@@ -382,7 +382,7 @@ function startLocalDecisionTimer(callback) {
 
             const btnChallenge = document.createElement('button');
             btnChallenge.className = 'bg-red-600 hover:bg-red-500 text-white px-5 py-2.5 rounded-xl font-black text-sm shadow-lg transition';
-            btnChallenge.innerHTML = currentLanguage === 'ar' ? '🔍 تحدّي! (كشف الكذب)' : '🔍 Challenge!';
+            btnChallenge.innerHTML = currentLanguage === 'ar' ? '✕ كاذب' : '✕ Bluff';
             btnChallenge.onclick = () => {
                 hideReactionControls();
                 handleChallenge(0, act.actorId, act.claimedChar, 'ACTION');
@@ -391,7 +391,7 @@ function startLocalDecisionTimer(callback) {
 
             const btnPass = document.createElement('button');
             btnPass.className = 'bg-slate-700 hover:bg-slate-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition';
-            btnPass.innerHTML = currentLanguage === 'ar' ? '✅ سماح (تمرير)' : '✅ Allow (pass)';
+            btnPass.innerHTML = currentLanguage === 'ar' ? '✓ صادق' : '✓ Truthful';
             btnPass.onclick = () => {
                 hideReactionControls();
                 state.reactions[0] = 'pass';
@@ -532,7 +532,7 @@ function startLocalDecisionTimer(callback) {
 
                 const btnChallenge = document.createElement('button');
                 btnChallenge.className = 'bg-red-600 hover:bg-red-500 text-white px-5 py-2.5 rounded-xl font-black text-sm shadow-lg transition';
-                btnChallenge.innerHTML = currentLanguage === 'ar' ? '🔍 تحدّي الصد!' : '🔍 Challenge the block';
+                btnChallenge.innerHTML = currentLanguage === 'ar' ? '✕ كاذب' : '✕ Bluff';
                 btnChallenge.onclick = () => {
                     hideReactionControls();
                     handleChallenge(0, blockerId, claimedChar, 'BLOCK');
@@ -540,7 +540,7 @@ function startLocalDecisionTimer(callback) {
 
                 const btnPass = document.createElement('button');
                 btnPass.className = 'bg-slate-700 hover:bg-slate-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm transition';
-                btnPass.innerHTML = currentLanguage === 'ar' ? '✅ قبول الصد' : '✅ Accept block';
+                btnPass.innerHTML = currentLanguage === 'ar' ? '✓ صادق' : '✓ Truthful';
                 btnPass.onclick = () => {
                     hideReactionControls();
                     state.reactions[0] = 'pass';

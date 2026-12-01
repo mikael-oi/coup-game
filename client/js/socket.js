@@ -48,9 +48,9 @@ async function apiPost(path, body) {
                     ? `الدور الحالي: ${byId(pa.actorId)}`
                     : `Current turn: ${byId(pa.actorId)}`;
                 desc = currentLanguage === 'ar'
-                    ? `أعلن ${byId(pa.actorId)} ${actionNames[pa.type] || pa.type}${pa.targetId ? ` ضد ${byId(pa.targetId)}` : ''} (يدّعي ${characterName(pa.claimedChar)})`
-                    : `${byId(pa.actorId)} declared ${actionNames[pa.type] || pa.type}${pa.targetId ? ` against ${byId(pa.targetId)}` : ''} (claims ${characterName(pa.claimedChar)})`;
-                if (mine) html = btn('bg-red-700 hover:bg-red-600', '⚔️ تحدّي', "netPost('/api/respond',{decision:'challenge'})") + btn('bg-slate-700 hover:bg-slate-600', '✅ موافقة', "netPost('/api/respond',{decision:'pass'})");
+                    ? `${actionNames[pa.type] || pa.type}${pa.targetId ? ` ضد ${byId(pa.targetId)}` : ''} • يدّعي ${characterName(pa.claimedChar)}`
+                    : `${actionNames[pa.type] || pa.type}${pa.targetId ? ` against ${byId(pa.targetId)}` : ''} • claims ${characterName(pa.claimedChar)}`;
+                if (mine) html = btn('bg-red-700 hover:bg-red-600', '✕ كاذب', "netPost('/api/respond',{decision:'challenge'})") + btn('bg-emerald-700 hover:bg-emerald-600', '✓ صادق', "netPost('/api/respond',{decision:'pass'})");
             } else if (ph === 'BLOCK_RESPONSE' && pa) {
                 const opts = pa.type === 'foreign_aid' ? ['duke'] : pa.type === 'assassinate' ? ['contessa'] : ['captain', 'ambassador'];
                 title = `${byId(pa.actorId)} نفّذ: ${actionNames[pa.type] || pa.type}`;
@@ -61,7 +61,7 @@ async function apiPost(path, body) {
             } else if (ph === 'BLOCK_CHALLENGE' && pa) {
                 title = `${byId(pa.blockerId)} يصدّ مدّعياً ${characterName(pa.blockChar)}`;
                 desc = `${latestEvent}. ${mine ? (currentLanguage === 'ar' ? 'هل تصدّق الصدّ؟' : 'Do you believe the block?') : (currentLanguage === 'ar' ? 'بانتظار ردود اللاعبين...' : 'Waiting for player responses...')}`;
-                if (mine) html = btn('bg-red-700 hover:bg-red-600', '⚔️ تحدّي الصدّ', "netPost('/api/respond',{decision:'challenge'})") + btn('bg-slate-700 hover:bg-slate-600', '✅ قبول الصدّ', "netPost('/api/respond',{decision:'pass'})");
+                if (mine) html = btn('bg-red-700 hover:bg-red-600', '✕ كاذب', "netPost('/api/respond',{decision:'challenge'})") + btn('bg-emerald-700 hover:bg-emerald-600', '✓ صادق', "netPost('/api/respond',{decision:'pass'})");
             } else if (ph === 'LOSE_INFLUENCE') {
                 title = 'كشف نفوذ'; desc = `بانتظار ${byId(room.pendingInfluence?.playerId)} ليختار البطاقة.`;
                 if (latestEvent) desc = `${latestEvent}. ${desc}`;

@@ -28,7 +28,7 @@
         left: 47%;
         top: calc(var(--table-top) + var(--table-w) / 2.3 * 0.55);
         width: 520px;
-        height: 108px;
+        height: 132px;
         box-sizing: border-box;
         padding: 8px 14px;
         border-radius: 16px;
