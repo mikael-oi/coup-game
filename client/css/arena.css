@@ -36,6 +36,6 @@
         background: rgba(5, 11, 35, .82);
         backdrop-filter: blur(8px);
     }
-    #stage-title { font-size: 15px; line-height: 1.15; }
-    #stage-desc { font-size: 12px; line-height: 1.25; }
+    #stage-title { font-size: 15px; line-height: 1.15; height: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #stage-desc { font-size: 12px; line-height: 1.25; height: 30px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 }

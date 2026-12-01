@@ -53,10 +53,14 @@ async function apiPost(path, body) {
                 if (mine) html = btn('bg-red-700 hover:bg-red-600', '✕ كاذب', "netPost('/api/respond',{decision:'challenge'})") + btn('bg-emerald-700 hover:bg-emerald-600', '✓ صادق', "netPost('/api/respond',{decision:'pass'})");
             } else if (ph === 'BLOCK_RESPONSE' && pa) {
                 const opts = pa.type === 'foreign_aid' ? ['duke'] : pa.type === 'assassinate' ? ['contessa'] : ['captain', 'ambassador'];
-                title = `${byId(pa.actorId)} نفّذ: ${actionNames[pa.type] || pa.type}`;
-                desc = pa.targetId
-                    ? `${currentLanguage === 'ar' ? 'الهدف:' : 'Target:'} ${byId(pa.targetId)}. ${mine ? (currentLanguage === 'ar' ? 'هل تريد الصدّ؟' : 'Do you want to block?') : (currentLanguage === 'ar' ? 'بانتظار قرار الصدّ...' : 'Waiting for a block decision...')}`
-                    : `${mine ? (currentLanguage === 'ar' ? 'هل تريد الصدّ؟' : 'Do you want to block?') : (currentLanguage === 'ar' ? 'بانتظار قرار الصدّ...' : 'Waiting for a block decision...')}`;
+                title = currentLanguage === 'ar'
+                    ? `الدور الحالي: ${byId(pa.actorId)}`
+                    : `Current turn: ${byId(pa.actorId)}`;
+                desc = pa.type === 'foreign_aid'
+                    ? (currentLanguage === 'ar' ? 'طلب المساعدة الخارجية' : 'Requested Foreign Aid')
+                    : (pa.targetId
+                        ? (currentLanguage === 'ar' ? `${actionNames[pa.type] || pa.type} ضد ${byId(pa.targetId)}` : `${actionNames[pa.type] || pa.type} against ${byId(pa.targetId)}`)
+                        : (actionNames[pa.type] || pa.type));
                 if (mine) html = opts.map(c => btn('bg-sky-700 hover:bg-sky-600', `🛡️ صدّ بـ${characterName(c)}`, `netPost('/api/block',{char:'${c}'})`)).join('') + btn('bg-slate-700 hover:bg-slate-600', 'لا صدّ', "netPost('/api/respond',{decision:'pass'})");
             } else if (ph === 'BLOCK_CHALLENGE' && pa) {
                 title = `${byId(pa.blockerId)} يصدّ مدّعياً ${characterName(pa.blockChar)}`;

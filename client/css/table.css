@@ -827,8 +827,22 @@ body.table-theme > header { z-index: 30; }
         margin-top: 0;
     }
 
-    #stage-title { font-size: 14px; line-height: 1.1; max-height: 16px; overflow: hidden; }
-    #stage-desc { font-size: 11px; line-height: 1.25; max-height: 28px; overflow: hidden; }
+    #stage-title {
+        font-size: 14px;
+        line-height: 1.1;
+        height: 16px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+    #stage-desc {
+        font-size: 11px;
+        line-height: 1.25;
+        height: 28px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
     #reaction-controls { gap: 6px; height: 38px; align-items: center; }
     #reaction-controls button { min-height: 36px; padding: 7px 14px; }
 

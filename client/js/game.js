@@ -432,14 +432,15 @@ function startLocalDecisionTimer(callback) {
             const actor = state.players[act.actorId];
             const target = act.targetId !== null ? state.players[act.targetId] : null;
             const title = currentLanguage === 'ar'
-                ? `${actor.name}: ${getMetaName(meta)}${target ? ` ضد ${target.name}` : ''}`
-                : `${actor.name}: ${getMetaName(meta)}${target ? ` vs ${target.name}` : ''}`;
+                ? `الدور الحالي: ${actor.name}`
+                : `Current turn: ${actor.name}`;
+            const desc = currentLanguage === 'ar'
+                ? (meta.targetRequired && target ? `${getMetaName(meta)} ضد ${target.name}` : getMetaName(meta))
+                : (meta.targetRequired && target ? `${getMetaName(meta)} against ${target.name}` : getMetaName(meta));
             const humanCanBlock = !state.players[0].eliminated && blockers.some(p => p.id === 0);
 
             if (humanCanBlock) {
-                updateStage(title, currentLanguage === 'ar'
-                    ? `يمكنك صدّ هذه الحركة بواسطة (${meta.blockableBy.map(characterName).join(' أو ')}) أو السماح بها.`
-                    : `You may block this with (${meta.blockableBy.map(characterName).join(' or ')}) or let it through.`);
+                updateStage(title, desc);
                 startLocalDecisionTimer(() => {
                     if (state.phase !== 'REACTION_ACTION') return;
                     hideReactionControls();
