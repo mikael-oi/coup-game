@@ -12,12 +12,12 @@
 
         function createCardElement(charKey, isRevealed, showFace = true) {
             const div = document.createElement('div');
-            const hidden = !showFace && !isRevealed;
+            const hidden = isRevealed || (!showFace && !isRevealed);
             const src = hidden || !CARD_IMG[charKey] ? CARD_BACK_IMG : CARD_IMG[charKey];
-            const label = hidden ? (currentLanguage === 'ar' ? 'هوية سرية' : 'Secret Identity') : characterName(charKey);
+            const label = hidden ? (currentLanguage === 'ar' ? 'بطاقة مقتولة' : 'Eliminated Card') : characterName(charKey);
             div.className = 'coup-card hand-card' + (isRevealed ? ' card-revealed' : '');
             div.innerHTML = `<img src="${src}" alt="${label}" draggable="false">` +
-                (isRevealed ? `<span class="hand-badge">${currentLanguage === 'ar' ? 'مكشوفة' : 'Revealed'}</span>` : '');
+                (isRevealed ? `<span class="hand-badge">${currentLanguage === 'ar' ? 'مقتولة' : 'Eliminated'}</span>` : '');
             return div;
         }
 
@@ -51,9 +51,8 @@ function createCoinDisplay(count, compact = false) {
         // Small card used inside the opponents' seats
         function createMiniCard(charKey, revealed) {
             const div = document.createElement('div');
-            const showFace = revealed && CARD_IMG[charKey];
             div.className = 'mini-card' + (revealed ? ' is-revealed' : '');
-            div.innerHTML = `<img src="${showFace ? CARD_IMG[charKey] : CARD_BACK_IMG}" alt="" draggable="false">`;
+            div.innerHTML = `<img src="${CARD_BACK_IMG}" alt="${revealed ? (currentLanguage === 'ar' ? 'بطاقة مقتولة' : 'Eliminated Card') : ''}" draggable="false">`;
             return div;
         }
 

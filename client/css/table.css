@@ -184,6 +184,23 @@ body.table-theme > header { z-index: 30; }
     font-size: 14px;
     text-shadow: 0 1px 3px #000;
 }
+.seat-cards .mini-card.is-revealed {
+    filter: grayscale(.55);
+    opacity: .72;
+}
+.seat-cards .mini-card.is-revealed::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    left: 12%;
+    right: 12%;
+    top: 50%;
+    height: 3px;
+    border-radius: 999px;
+    background: #ef4444;
+    transform: rotate(-38deg);
+    box-shadow: 0 0 6px rgba(239, 68, 68, .75);
+}
 
 .seat-avatar-wrap { position: relative; z-index: 2; }
 
@@ -475,7 +492,20 @@ body.table-theme > header { z-index: 30; }
 #human-cards .hand-card:nth-child(2) { transform: rotate(4deg); }
 #human-cards .hand-card:hover { transform: translateY(-8px) scale(1.04); }
 .hand-card.card-revealed { transform: none; }
-.hand-card.card-revealed img { filter: grayscale(.9) brightness(.55); }
+.hand-card.card-revealed img { filter: grayscale(.75) brightness(.65); }
+.hand-card.card-revealed::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    left: 14%;
+    right: 14%;
+    top: 50%;
+    height: 5px;
+    border-radius: 999px;
+    background: #ef4444;
+    transform: rotate(-38deg);
+    box-shadow: 0 0 8px rgba(239, 68, 68, .8);
+}
 .hand-badge {
     position: absolute;
     left: 50%;
