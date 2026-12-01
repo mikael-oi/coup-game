@@ -63,6 +63,7 @@ function startLocalDecisionTimer(callback) {
                 return;
             }
             gameId++;
+            state.cardsNeedDeal = true;
             clearTimeout(aiTimer);
             closeAllModals();
 
@@ -172,6 +173,7 @@ function startLocalDecisionTimer(callback) {
                         : 'All of your influence has been eliminated. Try again!');
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
+                celebrateWinner();
                 renderAll();
                 return true;
             }

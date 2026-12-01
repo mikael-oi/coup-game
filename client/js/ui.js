@@ -139,7 +139,14 @@ function createCoinDisplay(count, compact = false) {
                 `;
 
                 const cardsSlot = botDiv.querySelector('.seat-cards');
-                bot.cards.forEach(c => cardsSlot.appendChild(createMiniCard(c.char, c.revealed)));
+                bot.cards.forEach((c, cardIndex) => {
+                    const miniCard = createMiniCard(c.char, c.revealed);
+                    if (state.cardsNeedDeal) {
+                        miniCard.classList.add('card-enter');
+                        miniCard.style.animationDelay = `${cardIndex * 70}ms`;
+                    }
+                    cardsSlot.appendChild(miniCard);
+                });
                 botsContainer.appendChild(botDiv);
             });
 
@@ -179,7 +186,9 @@ function createCoinDisplay(count, compact = false) {
             const humanCardsContainer = document.getElementById('human-cards');
             humanCardsContainer.innerHTML = '';
             human.cards.forEach(c => {
-                humanCardsContainer.appendChild(createCardElement(c.char, c.revealed, true));
+                const card = createCardElement(c.char, c.revealed, true);
+                if (state.cardsNeedDeal) card.classList.add('card-enter');
+                humanCardsContainer.appendChild(card);
             });
 
             // Enable/Disable Action Buttons
@@ -195,6 +204,7 @@ function createCoinDisplay(count, compact = false) {
             document.getElementById('act-assassinate').disabled = !isMyTurn || mustCoup || human.coins < 3;
             document.getElementById('act-steal').disabled = !isMyTurn || mustCoup;
             document.getElementById('act-exchange').disabled = !isMyTurn || mustCoup;
+            if (state.cardsNeedDeal) state.cardsNeedDeal = false;
         }
 
         function updateStage(title, desc) {
@@ -237,17 +247,33 @@ function createCoinDisplay(count, compact = false) {
             for (const seat of seats) {
                 const name = seat.querySelector('.seat-name')?.textContent;
                 if (name === playerName) {
-                    seat.classList.remove('seat-impact');
+                    seat.classList.remove('seat-impact', 'action-pop');
                     void seat.offsetWidth;
-                    seat.classList.add('seat-impact');
-                    setTimeout(() => seat.classList.remove('seat-impact'), 700);
+                    seat.classList.add('seat-impact', 'action-pop');
+                    setTimeout(() => seat.classList.remove('seat-impact', 'action-pop'), 720);
                     break;
                 }
             }
             if (document.getElementById('human-player-name')?.textContent === playerName) {
                 const human = document.getElementById('human-section');
-                human?.classList.add('seat-impact');
-                setTimeout(() => human?.classList.remove('seat-impact'), 700);
+                human?.classList.add('seat-impact', 'action-pop');
+                setTimeout(() => human?.classList.remove('seat-impact', 'action-pop'), 720);
+            }
+        }
+
+        function celebrateWinner() {
+            const colors = ['#fbbf24', '#ef4444', '#22c55e', '#38bdf8', '#e879f9', '#ffffff'];
+            for (let i = 0; i < 70; i++) {
+                const piece = document.createElement('span');
+                piece.className = 'winner-confetti';
+                piece.style.left = `${Math.random() * 100}%`;
+                piece.style.background = colors[i % colors.length];
+                piece.style.setProperty('--confetti-x', `${(Math.random() - .5) * 260}px`);
+                piece.style.setProperty('--confetti-spin', `${360 + Math.random() * 900}deg`);
+                piece.style.setProperty('--confetti-duration', `${1.8 + Math.random() * 1.8}s`);
+                piece.style.setProperty('--confetti-delay', `${Math.random() * .45}s`);
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 4300);
             }
         }
 

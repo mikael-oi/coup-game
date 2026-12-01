@@ -310,6 +310,7 @@
             pendingInfluenceLoss: null, // { playerId, reason, callback }
             exchangeState: null, // { pool: [], keepCount: 0, selectedIndices: [] }
             reactions: {},
+            cardsNeedDeal: false,
             selectedActionForTarget: null
         };
 

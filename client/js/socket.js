@@ -23,7 +23,7 @@ async function apiPost(path, body) {
             return result;
         }
 
-        let lastLogKey = '', lastChallengeKey = '', netExchangeKey = '', netSelected = [];
+        let lastLogKey = '', lastChallengeKey = '', lastWinnerKey = '', netExchangeKey = '', netSelected = [], networkCardsDealt = false;
         const show = (id, on) => { const m = document.getElementById(id); m.classList.toggle('hidden', !on); m.classList.toggle('flex', on); };
         const netPost = async (path, extra = {}) => {
             if (typeof clearLocalDecisionTimer === 'function') clearLocalDecisionTimer();
@@ -31,6 +31,22 @@ async function apiPost(path, body) {
             catch (error) { updateStage(currentLanguage === 'ar' ? 'تعذر تنفيذ الطلب' : 'Request failed', error.message); }
             await syncNetworkState();
         };
+
+        function networkLogClass(message) {
+            if (/إقصاء|كشف خداع|كان ادعاء|خسر|فشل|انقلاب|اغتيال|كاذب/i.test(message)) {
+                return 'log-event log-event-danger';
+            }
+            if (/نجح|نجحت|ثبت|صادق|حصل|اكمل|أكمل|انضم/i.test(message)) {
+                return 'log-event log-event-success';
+            }
+            if (/سرق|عملة|عملتين|عملات|ضريبة/i.test(message)) {
+                return 'log-event log-event-gold';
+            }
+            if (/أعلن|طلب مساعدة|تبادل|تحدّى|صدّ/i.test(message)) {
+                return 'log-event log-event-action';
+            }
+            return 'log-event';
+        }
 
         function renderReactions(room, me) {
             const box = document.getElementById('reaction-controls');
@@ -133,6 +149,14 @@ async function apiPost(path, body) {
                 state.lastAction = room.lastAction || null;
                 state.lastChallenge = room.lastChallenge || null;
                 state.canAddBot = !room.started && room.hostId === me && room.players.length < 6;
+                if (room.phase !== 'GAME_OVER') lastWinnerKey = '';
+                if (!room.started) {
+                    networkCardsDealt = false;
+                    state.cardsNeedDeal = false;
+                } else if (!networkCardsDealt) {
+                    networkCardsDealt = true;
+                    state.cardsNeedDeal = true;
+                }
 
                 const roomStatus = document.getElementById('room-status');
                 const botCount = room.players.filter(player => player.isBot).length;
@@ -174,6 +198,11 @@ async function apiPost(path, body) {
                     controls.classList.add('hidden'); controls.classList.remove('flex');
                     const winner = room.players.find(p => p.id === room.winnerId);
                     updateStage('انتهت الجولة', `الفائز: ${winner ? winner.name : ''}`);
+                    const winnerKey = `${room.winnerId}-${room.code}`;
+                    if (winnerKey !== lastWinnerKey) {
+                        lastWinnerKey = winnerKey;
+                        celebrateWinner();
+                    }
                 } else if (!renderReactions(room, me)) {
                     controls.classList.add('hidden'); controls.classList.remove('flex');
                     const turnName = room.players.find(p => p.id === room.turnPlayerId)?.name || '';
@@ -238,7 +267,7 @@ async function apiPost(path, body) {
                 if (logKey !== lastLogKey) {
                     lastLogKey = logKey;
                     document.getElementById('game-log').innerHTML = '';
-                    [...room.log].reverse().forEach(m => addLog(m));
+                    [...room.log].reverse().forEach(m => addLog(m, networkLogClass(m)));
                     const latest = room.log?.[0] || '';
                     if (latest) {
                         const kind = /خداع|كاذب|تحدّى|اغتيال|انقلاب|إقصاء|مقتول/i.test(latest)
