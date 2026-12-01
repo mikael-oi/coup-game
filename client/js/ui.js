@@ -200,6 +200,57 @@ function createCoinDisplay(count, compact = false) {
         function updateStage(title, desc) {
             document.getElementById('stage-title').textContent = title;
             document.getElementById('stage-desc').textContent = desc;
+            const banner = document.querySelector('.stage-banner');
+            if (banner) {
+                banner.classList.remove('event-update');
+                void banner.offsetWidth;
+                banner.classList.add('event-update');
+            }
+        }
+
+        let eventOverlayTimer = null;
+
+        function showGameEvent(kicker, title, desc, kind = 'normal') {
+            const overlay = document.getElementById('game-event-overlay');
+            if (!overlay) return;
+            overlay.querySelector('.event-kicker').textContent = kicker;
+            overlay.querySelector('.event-title').textContent = title;
+            overlay.querySelector('.event-desc').textContent = desc;
+            overlay.className = `game-event-overlay event-${kind}`;
+            clearTimeout(eventOverlayTimer);
+            eventOverlayTimer = setTimeout(() => overlay.classList.add('hidden'), 2600);
+        }
+
+        function animateBurst(kind = 'coin', icon = '🪙') {
+            const banner = document.querySelector('.stage-banner');
+            if (!banner) return;
+            const rect = banner.getBoundingClientRect();
+            const burst = document.createElement('div');
+            burst.className = kind === 'card' ? 'card-burst' : 'coin-burst';
+            burst.textContent = icon;
+            burst.style.left = `${rect.left + rect.width / 2}px`;
+            burst.style.top = `${rect.top + rect.height / 2}px`;
+            document.body.appendChild(burst);
+            setTimeout(() => burst.remove(), 1200);
+        }
+
+        function animatePlayerImpact(playerName) {
+            const seats = document.querySelectorAll('#bots-container .table-seat');
+            for (const seat of seats) {
+                const name = seat.querySelector('.seat-name')?.textContent;
+                if (name === playerName) {
+                    seat.classList.remove('seat-impact');
+                    void seat.offsetWidth;
+                    seat.classList.add('seat-impact');
+                    setTimeout(() => seat.classList.remove('seat-impact'), 700);
+                    break;
+                }
+            }
+            if (document.getElementById('human-player-name')?.textContent === playerName) {
+                const human = document.getElementById('human-section');
+                human?.classList.add('seat-impact');
+                setTimeout(() => human?.classList.remove('seat-impact'), 700);
+            }
         }
 
         function addLog(htmlMsg, extraClass = 'text-slate-300') {

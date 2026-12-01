@@ -312,6 +312,14 @@ function startLocalDecisionTimer(callback) {
             addLog(currentLanguage === 'ar'
                 ? `⚡ <strong>${actor.name}</strong> أعلن: <strong>${getMetaName(meta)}</strong>${targetText}${claimText}`
                 : `⚡ <strong>${actor.name}</strong> declares: <strong>${getMetaName(meta)}</strong>${targetText}${claimText}`, 'text-sky-300');
+            showGameEvent(
+                currentLanguage === 'ar' ? 'حركة جديدة' : 'NEW ACTION',
+                `${actor.name} — ${getMetaName(meta)}`,
+                target ? (currentLanguage === 'ar' ? `الهدف: ${target.name}` : `Target: ${target.name}`) : (claimName || (currentLanguage === 'ar' ? 'لا يوجد هدف' : 'No target')),
+                actionType === 'coup' || actionType === 'assassinate' ? 'danger' : 'gold'
+            );
+            animatePlayerImpact(actor.name);
+            if (meta.cost > 0) animateBurst('coin', '🪙');
             
             if (actionType === 'coup') SFX.coup();
             renderAll();
@@ -491,6 +499,13 @@ function startLocalDecisionTimer(callback) {
             addLog(currentLanguage === 'ar'
                 ? `🛡️ <strong>${blocker.name}</strong> صدّ الحركة مدّعيًا بطاقة <strong>${characterName(claimedChar)}</strong>!`
                 : `🛡️ <strong>${blocker.name}</strong> blocked the action claiming <strong>${characterName(claimedChar)}</strong>!`, 'text-amber-300');
+            showGameEvent(
+                currentLanguage === 'ar' ? 'نافذة صدّ' : 'BLOCK',
+                `${blocker.name} صدّ بالحركة`,
+                currentLanguage === 'ar' ? `ادعى امتلاك بطاقة ${characterName(claimedChar)}` : `Claims ${characterName(claimedChar)}`,
+                'gold'
+            );
+            animatePlayerImpact(blocker.name);
             renderAll();
 
             state.phase = 'REACTION_BLOCK';
@@ -554,6 +569,14 @@ function startLocalDecisionTimer(callback) {
             challenger.speech = L('أتحداك! اكشف أوراقك!', 'I challenge you! Reveal your card!');
             SFX.challenge();
             addLog(L(`🔍 <strong>${challenger.name}</strong> يتحدى ادعاء <strong>${claimant.name}</strong> (${characterName(claimedChar)})!`, `🔍 <strong>${challenger.name}</strong> challenges <strong>${claimant.name}</strong>'s claim (${characterName(claimedChar)})!`), 'text-red-400 font-bold');
+            showGameEvent(
+                L('تحدّي', 'CHALLENGE'),
+                `${challenger.name} → ${claimant.name}`,
+                L(`طلب كشف بطاقة ${characterName(claimedChar)}`, `Demands ${characterName(claimedChar)}`),
+                'danger'
+            );
+            animatePlayerImpact(challenger.name);
+            animatePlayerImpact(claimant.name);
             updateStage(
                 L(`تحدّي من ${challenger.name}!`, `${challenger.name} issued a challenge!`),
                 L(`${challenger.name} طلب كشف بطاقة ${characterName(claimedChar)} من ${claimant.name}.`, `${challenger.name} demands that ${claimant.name} reveal ${characterName(claimedChar)}.`)
@@ -568,6 +591,9 @@ function startLocalDecisionTimer(callback) {
                     // CLAIMANT WAS TRUTHFUL!
                     claimant.speech = L(`هذه هي بطاقة ${characterName(claimedChar)}!`, `Here is my ${characterName(claimedChar)}!`);
                     addLog(L(`✅ <strong>${claimant.name}</strong> كان صادقاً وكشف <strong>${characterName(claimedChar)}</strong>!`, `✅ <strong>${claimant.name}</strong> was honest and revealed the <strong>${characterName(claimedChar)}</strong>!`), 'text-emerald-400');
+                    showGameEvent(L('ثبت الادعاء', 'CLAIM VERIFIED'), `${claimant.name} صادق`, L(`كشف بطاقة ${characterName(claimedChar)}. يخسر المتحدّي نفوذاً`, `Revealed ${characterName(claimedChar)}. Challenger loses influence`), 'success');
+                    animateBurst('card', '🃏');
+                    animatePlayerImpact(claimant.name);
                     updateStage(
                         L('الادعاء كان صادقاً!', 'The claim was truthful!'),
                         L(`${claimant.name} يملك فعلاً بطاقة ${characterName(claimedChar)}. يخسر المتحدّي نفوذاً.`, `${claimant.name} does hold ${characterName(claimedChar)}. The challenger loses influence.`)
@@ -595,6 +621,9 @@ function startLocalDecisionTimer(callback) {
                     // CLAIMANT WAS BLUFFING (CAUGHT LYING)!
                     claimant.speech = L('تباً... لقد كُشفت!', 'Damn... I was caught!');
                     addLog(L(`❌ <strong>${claimant.name}</strong> كان يخدع ولا يملك <strong>${characterName(claimedChar)}</strong>!`, `❌ <strong>${claimant.name}</strong> was bluffing and has no <strong>${characterName(claimedChar)}</strong>!`), 'text-red-400 font-bold');
+                    showGameEvent(L('تم كشف الخداع', 'BLUFF EXPOSED'), `${claimant.name} كان يخدع`, L(`لا يملك بطاقة ${characterName(claimedChar)}. يخسر نفوذاً`, `Does not hold ${characterName(claimedChar)}. Loses influence`), 'danger');
+                    animateBurst('card', '💀');
+                    animatePlayerImpact(claimant.name);
                     updateStage(
                         L('تم كشف الخداع!', 'The bluff was exposed!'),
                         L(`${claimant.name} لا يملك بطاقة ${characterName(claimedChar)}. يخسر النفوذ وتلغي الحركة.`, `${claimant.name} does not hold ${characterName(claimedChar)}. They lose influence and the action is cancelled.`)
@@ -638,6 +667,9 @@ function startLocalDecisionTimer(callback) {
                     SFX.coin();
                     addLog(L(`🪙 حصل <strong>${actor.name}</strong> على عملة واحدة (الدخل).`, `🪙 <strong>${actor.name}</strong> took 1 coin (Income).`), 'text-slate-200');
                     updateStage(L('تم تنفيذ الدخل', 'Income resolved'), L(`حصل ${actor.name} على عملة واحدة.`, `${actor.name} received 1 coin.`));
+                    showGameEvent(L('تم تنفيذ الدخل', 'INCOME'), `${actor.name} +1`, L('الرصيد ارتفع عملة واحدة', 'Balance increased by 1 coin'), 'gold');
+                    animateBurst('coin', '🪙');
+                    animatePlayerImpact(actor.name);
                     renderAll();
                     later(nextTurn, 700);
                     break;
@@ -647,6 +679,9 @@ function startLocalDecisionTimer(callback) {
                     SFX.coin();
                     addLog(L(`🪙 حصل <strong>${actor.name}</strong> على عملتين (مساعدة خارجية).`, `🪙 <strong>${actor.name}</strong> took 2 coins (Foreign Aid).`), 'text-slate-200');
                     updateStage(L('نجحت المساعدة الخارجية', 'Foreign Aid resolved'), L(`حصل ${actor.name} على عملتين.`, `${actor.name} received 2 coins.`));
+                    showGameEvent(L('نجحت المساعدة الخارجية', 'FOREIGN AID'), `${actor.name} +2`, L('تمت إضافة عملتين إلى الرصيد', 'Added 2 coins'), 'gold');
+                    animateBurst('coin', '🪙🪙');
+                    animatePlayerImpact(actor.name);
                     renderAll();
                     later(nextTurn, 700);
                     break;
@@ -656,6 +691,9 @@ function startLocalDecisionTimer(callback) {
                     SFX.coin();
                     addLog(L(`👑 حصل <strong>${actor.name}</strong> على 3 عملات (ضريبة الدوق).`, `👑 <strong>${actor.name}</strong> collected 3 coins (Duke's tax).`), 'text-purple-300');
                     updateStage(L('نجحت ضريبة الدوق', 'Duke tax resolved'), L(`حصل ${actor.name} على 3 عملات.`, `${actor.name} received 3 coins.`));
+                    showGameEvent(L('نجحت ضريبة الدوق', 'DUKE TAX'), `${actor.name} +3`, L('تمت إضافة 3 عملات إلى الرصيد', 'Added 3 coins'), 'gold');
+                    animateBurst('coin', '🪙 🪙 🪙');
+                    animatePlayerImpact(actor.name);
                     renderAll();
                     later(nextTurn, 700);
                     break;
@@ -668,6 +706,10 @@ function startLocalDecisionTimer(callback) {
                         SFX.coin();
                         addLog(L(`⚓ سرق <strong>${actor.name}</strong> ${stolen} عملة من <strong>${target.name}</strong>!`, `⚓ <strong>${actor.name}</strong> stole ${stolen} coin(s) from <strong>${target.name}</strong>!`), 'text-sky-300');
                         updateStage(L('نجحت السرقة', 'Steal resolved'), L(`سرق ${actor.name} ${stolen} عملة من ${target.name}.`, `${actor.name} stole ${stolen} coin(s) from ${target.name}.`));
+                        showGameEvent(L('نجحت السرقة', 'STEAL'), `${actor.name} سرق ${stolen}`, `${target.name} ← -${stolen}`, 'gold');
+                        animateBurst('coin', '🪙');
+                        animatePlayerImpact(actor.name);
+                        animatePlayerImpact(target.name);
                     }
                     renderAll();
                     later(nextTurn, 700);
@@ -677,6 +719,9 @@ function startLocalDecisionTimer(callback) {
                     if (target && !target.eliminated) {
                         addLog(L(`💥 نفّذ <strong>${actor.name}</strong> انقلاباً ساحقاً ضد <strong>${target.name}</strong>!`, `💥 <strong>${actor.name}</strong> launched a Coup against <strong>${target.name}</strong>!`), 'text-red-400 font-bold');
                         updateStage(L('تم تنفيذ الانقلاب', 'Coup resolved'), L(`${actor.name} نفّذ انقلاباً ضد ${target.name}. يجب عليه كشف نفوذ.`, `${actor.name} launched a Coup against ${target.name}. ${target.name} must lose influence.`));
+                        showGameEvent(L('انقلاب!', 'COUP'), `${actor.name} → ${target.name}`, L('يجب على الهدف خسار نفوذه', 'Target must lose influence'), 'danger');
+                        animateBurst('card', '💥');
+                        animatePlayerImpact(target.name);
                         promptLoseInfluence(target.id, L(`نفّذ ${actor.name} انقلاباً ضدك!`, `${actor.name} launched a Coup against you!`), () => nextTurn());
                     } else {
                         nextTurn();
@@ -687,6 +732,9 @@ function startLocalDecisionTimer(callback) {
                     if (target && !target.eliminated) {
                         addLog(L(`🗡️ نجح اغتيال <strong>${actor.name}</strong> ضد <strong>${target.name}</strong>!`, `🗡️ <strong>${actor.name}</strong>'s assassination of <strong>${target.name}</strong> succeeds!`), 'text-red-400 font-bold');
                         updateStage(L('نجح الاغتيال', 'Assassination resolved'), L(`${actor.name} اغتال ${target.name}. يجب عليه كشف نفوذ.`, `${actor.name} assassinated ${target.name}. ${target.name} must lose influence.`));
+                        showGameEvent(L('نجح الاغتيال', 'ASSASSINATION'), `${actor.name} → ${target.name}`, L('يجب على الهدف كشف بطاقة', 'Target must reveal a card'), 'danger');
+                        animateBurst('card', '🗡️');
+                        animatePlayerImpact(target.name);
                         promptLoseInfluence(target.id, L(`تم اغتيالك بواسطة ${actor.name}!`, `You were assassinated by ${actor.name}!`), () => nextTurn());
                     } else {
                         nextTurn();
@@ -765,6 +813,9 @@ function startLocalDecisionTimer(callback) {
             SFX.card();
 
             addLog(L(`💀 كشف <strong>${player.name}</strong> بطاقة <strong>${characterName(card.char)}</strong> وخسرها!`, `💀 <strong>${player.name}</strong> revealed and lost the <strong>${characterName(card.char)}</strong>!`), 'text-red-400');
+            showGameEvent(L('خسارة نفوذ', 'INFLUENCE LOST'), player.name, L(`أصبح ${characterName(card.char)} مقتولاً ومغطى`, `${characterName(card.char)} revealed and covered`), 'danger');
+            animateBurst('card', '💀');
+            animatePlayerImpact(player.name);
 
             const remaining = player.cards.filter(c => !c.revealed).length;
             if (remaining === 0) {
@@ -792,6 +843,8 @@ function startLocalDecisionTimer(callback) {
 
             SFX.card();
             addLog(L(`📜 سحب <strong>${actor.name}</strong> بطاقتين من رزمة الكروت للتبادل.`, `📜 <strong>${actor.name}</strong> drew two cards from the deck to exchange.`), 'text-emerald-300');
+            showGameEvent(L('تبادل النفوذ', 'AMBASSADOR EXCHANGE'), actor.name, L('تم سحب بطاقتين للاختيار', 'Two cards drawn for selection'), 'success');
+            animateBurst('card', '📜');
 
             if (actor.isHuman) {
                 state.phase = 'EXCHANGE';

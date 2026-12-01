@@ -207,6 +207,20 @@ async function apiPost(path, body) {
                     lastLogKey = logKey;
                     document.getElementById('game-log').innerHTML = '';
                     [...room.log].reverse().forEach(m => addLog(m));
+                    const latest = room.log?.[0] || '';
+                    if (latest) {
+                        const kind = /خداع|كاذب|تحدّى|اغتيال|انقلاب|إقصاء|مقتول/i.test(latest)
+                            ? 'danger'
+                            : /صادق|نجح|نجحت|حصل|سرق|ثبت|سحب/i.test(latest) ? 'success' : 'normal';
+                        showGameEvent(
+                            currentLanguage === 'ar' ? 'حدث جديد' : 'NEW EVENT',
+                            latest.replace(/^[^:]*:\s*/, '').slice(0, 52),
+                            currentLanguage === 'ar' ? 'تفاصيل الحدث من سجل الأحداث' : 'Details are in the event log',
+                            kind
+                        );
+                        if (/عملة|عملتين|3 عملات|سرق/i.test(latest)) animateBurst('coin', '🪙');
+                        if (/بطاقة|نفوذ|إقصاء|انقلاب|اغتيال/i.test(latest)) animateBurst('card', '🃏');
+                    }
                 }
 
                 // modals
