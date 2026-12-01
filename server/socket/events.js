@@ -1,10 +1,88 @@
 const { addBot, createRoom, findRoom, getPlayerId, isValidAvatarId, joinRoom, leaveRoom, rooms } = require('../rooms/roomManager');
 const { ACTION_COSTS, ACTION_TYPES, TARGET_ACTIONS } = require('../security/validation');
 const { shuffle } = require('../game/deck');
-const { CHAR_AR, addLog, alive, allResponded, blockEligible, stateFor } = require('../game/rules');
+const { CHAR_AR, activeCards, addLog, alive, allResponded, blockEligible, stateFor } = require('../game/rules');
 const { advanceBots } = require('../game/bots');
 const { advanceAfterActionClaim, performAction, resolveAction, resolveChallenge, startGame, resetLobby } = require('../game/gameEngine');
 const { finishTurn } = require('../game/turnManager');
+
+function advanceDecisionTimers() {
+    for (const room of rooms.values()) {
+        if (!room.started || !room.decisionDeadline || room.phase === 'GAME_OVER') continue;
+        if (Date.now() < room.decisionDeadline) continue;
+
+        if (room.phase === 'PLAYER_TURN') {
+            const actor = room.players[room.turnIndex];
+            if (actor?.isBot) {
+                room.decisionDeadline = null;
+                advanceBots(room);
+            } else if (actor) {
+                performAction(room, actor, 'income', null);
+                addLog(room, `انتهت مهلة ${actor.name}، لذلك نفّذ دخلاً تلقائياً.`);
+                advanceBots(room);
+            }
+        } else if (room.phase === 'ACTION_CHALLENGE' || room.phase === 'BLOCK_CHALLENGE') {
+            const pending = room.pending;
+            const claimantId = room.phase === 'ACTION_CHALLENGE' ? pending?.actorId : pending?.blockerId;
+            for (const player of alive(room)) {
+                if (player.isBot || player.id === claimantId || pending.responded.has(player.id)) continue;
+                pending.responded.add(player.id);
+                player.reaction = 'pass';
+                room.reactions[player.id] = 'pass';
+                addLog(room, `انتهت مهلة ${player.name}، وتم اعتبار رده موافقة.`);
+            }
+            room.decisionDeadline = null;
+            if (room.phase === 'ACTION_CHALLENGE' && allResponded(room, claimantId)) {
+                advanceAfterActionClaim(room);
+            } else if (room.phase === 'BLOCK_CHALLENGE') {
+                const remainingHumans = alive(room).filter(player => !player.isBot && player.id !== claimantId);
+                if (remainingHumans.every(player => pending.responded.has(player.id))) finishTurn(room);
+            }
+            advanceBots(room);
+        } else if (room.phase === 'BLOCK_RESPONSE' && room.pending) {
+            const eligible = blockEligible(room, room.pending);
+            for (const player of eligible) {
+                if (player.isBot || room.pending.responded.has(player.id)) continue;
+                room.pending.responded.add(player.id);
+                room.reactions[player.id] = 'pass';
+                addLog(room, `انتهت مهلة ${player.name}، ولم يصدر عنّه صدّ.`);
+            }
+            room.decisionDeadline = null;
+            if (eligible.every(player => room.pending.responded.has(player.id))) resolveAction(room);
+            advanceBots(room);
+        } else if (room.phase === 'LOSE_INFLUENCE' && room.pendingInfluence) {
+            const player = room.players.find(item => item.id === room.pendingInfluence.playerId);
+            const card = player ? activeCards(player)[0] : null;
+            room.decisionDeadline = null;
+            if (card) {
+                card.revealed = true;
+                player.eliminated = player.cards.every(item => item.revealed);
+                addLog(room, `انتهت مهلة ${player.name}، واختار النظام بطاقة مفقودة.`);
+                if (player.eliminated) addLog(room, `تم إقصاء ${player.name}.`);
+                const continuation = room.continuation;
+                room.continuation = null;
+                room.pendingInfluence = null;
+                if (continuation) continuation();
+            }
+            advanceBots(room);
+        } else if (room.phase === 'EXCHANGE_SELECTION' && room.exchange) {
+            const exchange = room.exchange;
+            const player = room.players.find(item => item.id === exchange.playerId);
+            if (player) {
+                exchange.indices.forEach((cardIndex, index) => {
+                    player.cards[cardIndex].char = exchange.pool[index];
+                });
+                exchange.pool.slice(exchange.keepCount).forEach(char => room.deck.push(char));
+                shuffle(room.deck);
+                addLog(room, `انتهت مهلة ${player.name}، واختار النظام بطاقات التبادل.`);
+            }
+            room.exchange = null;
+            room.decisionDeadline = null;
+            finishTurn(room);
+            advanceBots(room);
+        }
+    }
+}
 
 function readJson(req) {
     return new Promise((resolve, reject) => {
@@ -200,6 +278,7 @@ async function handleApi(req, res) {
         action.responded = new Set();
         room.reactions = {};
         room.phase = 'BLOCK_CHALLENGE';
+        room.decisionDeadline = Date.now() + 30000;
         addLog(room, `صدّ ${blocker.name} الحركة مدعياً ${CHAR_AR[body.char]}.`);
         if (alive(room).every(player => player.id === blocker.id)) finishTurn(room);
         advanceBots(room);
@@ -266,4 +345,4 @@ async function handleApi(req, res) {
     return sendJson(res, 404, { error: 'المسار غير موجود' });
 }
 
-module.exports = { handleApi, sendJson };
+module.exports = { handleApi, sendJson, advanceDecisionTimers };

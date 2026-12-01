@@ -4,6 +4,37 @@
             return setTimeout(() => { if (id === gameId) fn(); }, ms);
         }
 
+let localDecisionTimer = null;
+let localDecisionInterval = null;
+
+function clearLocalDecisionTimer() {
+    clearTimeout(localDecisionTimer);
+    clearInterval(localDecisionInterval);
+    localDecisionTimer = null;
+    localDecisionInterval = null;
+    const timer = document.getElementById('action-timer');
+    if (timer) timer.classList.add('hidden');
+}
+
+function startLocalDecisionTimer(callback) {
+    clearLocalDecisionTimer();
+    const timer = document.getElementById('action-timer');
+    if (!timer) return;
+    let remaining = 30;
+    timer.textContent = `${remaining}s`;
+    timer.classList.remove('hidden');
+    timer.classList.toggle('timer-danger', false);
+    localDecisionInterval = setInterval(() => {
+        remaining = Math.max(0, remaining - 1);
+        timer.textContent = `${remaining}s`;
+        timer.classList.toggle('timer-danger', remaining <= 10);
+    }, 1000);
+    localDecisionTimer = setTimeout(() => {
+        clearLocalDecisionTimer();
+        callback();
+    }, 30000);
+}
+
         /* ==========================================
            Local game setup and turn flow
            ========================================== */
@@ -26,6 +57,7 @@
         }
 
         function startLocalNewGame() {
+            clearLocalDecisionTimer();
             if (networkRoomCode) {
                 if (state.phase === 'GAME_OVER') networkRestart(); else startNetworkGame();
                 return;
@@ -90,6 +122,15 @@
                         ? (currentLanguage === 'ar' ? 'لديك 10 عملات أو أكثر: يجب عليك تنفيذ الانقلاب فوراً!' : 'You have 10 or more coins: you must launch a Coup now!')
                         : (currentLanguage === 'ar' ? 'اختر حركتك من لوحة التحكم بالأسفل.' : 'Choose your action from the control panel below.'));
                 renderAll();
+                startLocalDecisionTimer(() => {
+                    if (state.phase !== 'PLAYER_TURN') return;
+                    const human = state.players[0];
+                    if (human.coins >= 10) {
+                        const target = state.players.find(p => p.id !== 0 && !p.eliminated);
+                        if (target) declareLocalAction(0, 'coup', target.id);
+                    }
+                    else declareLocalAction(0, 'income', null);
+                });
             } else {
                 state.phase = 'BOT_THINKING';
                 updateStage(currentLanguage === 'ar' ? `دور ${currentPlayer.name}...` : `${currentPlayer.name}'s turn...`,
@@ -234,6 +275,7 @@
         }
 
         function declareLocalAction(actorId, actionType, targetId) {
+            clearLocalDecisionTimer();
             const actor = state.players[actorId];
             const target = targetId !== null ? state.players[targetId] : null;
             const meta = ACTION_META[actionType];
@@ -309,6 +351,13 @@
             if (act.actorId !== 0 && !state.players[0].eliminated) {
                 updateStage(title, desc);
                 showHumanReactionButtonsForAction();
+                startLocalDecisionTimer(() => {
+                    if (state.phase !== 'REACTION_ACTION') return;
+                    hideReactionControls();
+                    state.reactions[0] = 'pass';
+                    renderAll();
+                    evaluateBotsReactionToAction();
+                });
             } else {
                 updateStage(title, L('بانتظار رد الخصوم (تحدٍ)...', 'Waiting for opponents to challenge...'));
                 aiTimer = later(() => evaluateBotsReactionToAction(), 1400);
@@ -383,6 +432,13 @@
                 updateStage(title, currentLanguage === 'ar'
                     ? `يمكنك صدّ هذه الحركة بواسطة (${meta.blockableBy.map(characterName).join(' أو ')}) أو السماح بها.`
                     : `You may block this with (${meta.blockableBy.map(characterName).join(' or ')}) or let it through.`);
+                startLocalDecisionTimer(() => {
+                    if (state.phase !== 'REACTION_ACTION') return;
+                    hideReactionControls();
+                    state.reactions[0] = 'pass';
+                    renderAll();
+                    evaluateBotsBlockDecision();
+                });
                 const container = document.getElementById('reaction-controls');
                 container.innerHTML = '';
                 container.classList.remove('hidden');
@@ -412,6 +468,7 @@
         }
 
         function hideReactionControls() {
+            clearLocalDecisionTimer();
             const container = document.getElementById('reaction-controls');
             container.classList.add('hidden');
             container.classList.remove('flex');
@@ -446,6 +503,13 @@
                 updateStage(title, currentLanguage === 'ar'
                     ? 'هل تصدّق أنه يملك هذه البطاقة أم تتحدّى الصد؟'
                     : 'Do you believe they hold this card or challenge the block?');
+                startLocalDecisionTimer(() => {
+                    if (state.phase !== 'REACTION_BLOCK') return;
+                    hideReactionControls();
+                    state.reactions[0] = 'pass';
+                    renderAll();
+                    evaluateBotsReactionToBlock();
+                });
                 const container = document.getElementById('reaction-controls');
                 container.innerHTML = '';
                 container.classList.remove('hidden');
@@ -677,6 +741,12 @@
                 const modal = document.getElementById('modal-lose-influence');
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
+                startLocalDecisionTimer(() => {
+                    if (state.phase !== 'LOSE_INFLUENCE') return;
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    revealCardAndEliminateCheck(playerId, unrevealedIndices[0], callback);
+                });
             } else {
                 // Bot loses the less valuable card
                 const priority = { contessa: 1, ambassador: 2, assassin: 3, captain: 4, duke: 5 };
@@ -688,6 +758,7 @@
         }
 
         function revealCardAndEliminateCheck(playerId, cardIndex, callback) {
+            clearLocalDecisionTimer();
             const player = state.players[playerId];
             const card = player.cards[cardIndex];
             card.revealed = true;
@@ -737,6 +808,12 @@
                 const modal = document.getElementById('modal-exchange');
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
+                startLocalDecisionTimer(() => {
+                    if (state.phase !== 'EXCHANGE') return;
+                    const ex = state.exchangeState;
+                    ex.selectedIndices = ex.pool.slice(0, ex.keepCount).map((_, index) => index);
+                    confirmExchange();
+                });
             } else {
                 // Bot picks the best cards based on priority
                 const priority = { duke: 5, captain: 4, assassin: 3, contessa: 2, ambassador: 1 };
@@ -787,6 +864,7 @@
 
         function confirmExchange() {
             if (networkRoomCode) return networkConfirmExchange();
+            clearLocalDecisionTimer();
             const ex = state.exchangeState;
             if (!ex || ex.selectedIndices.length !== ex.keepCount) return;
 

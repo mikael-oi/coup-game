@@ -4,6 +4,7 @@ function finishTurn(room) {
     room.pending = null;
     room.pendingInfluence = null;
     room.continuation = null;
+    room.decisionDeadline = null;
     const players = alive(room);
     if (players.length === 1) {
         room.phase = 'GAME_OVER';
@@ -17,6 +18,7 @@ function finishTurn(room) {
         checked++;
     } while (room.players[room.turnIndex].eliminated && checked < room.players.length);
     room.phase = 'PLAYER_TURN';
+    room.decisionDeadline = Date.now() + 30000;
 }
 
 function continueAfterActionClaim(room, resolveAction) {
@@ -24,6 +26,7 @@ function continueAfterActionClaim(room, resolveAction) {
     if (action.type === 'foreign_aid' || action.type === 'assassinate' || action.type === 'steal') {
         room.phase = 'BLOCK_RESPONSE';
         action.responded = new Set();
+        room.decisionDeadline = Date.now() + 30000;
         if (blockEligible(room, action).length === 0) resolveAction(room);
         return;
     }

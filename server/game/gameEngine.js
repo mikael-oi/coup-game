@@ -28,6 +28,7 @@ function loseInfluence(room, playerId, reason, continuation) {
     room.phase = 'LOSE_INFLUENCE';
     room.pendingInfluence = { playerId, reason };
     room.continuation = continuation;
+    room.decisionDeadline = Date.now() + 30000;
 }
 
 function replaceClaimedCard(room, player, char) {
@@ -105,6 +106,7 @@ function resolveAction(room) {
             keepCount: active.length
         };
         room.phase = 'EXCHANGE_SELECTION';
+        room.decisionDeadline = Date.now() + 30000;
         addLog(room, `بدأ ${actor.name} تبادل النفوذ مع رزمة الكروت.`);
         return;
     }
@@ -157,6 +159,7 @@ function startGame(room) {
     room.reactions = {};
     room.winnerId = null;
     room.lastAction = null;
+    room.decisionDeadline = Date.now() + 30000;
     room.log = ['بدأت جولة جديدة!'];
 }
 
@@ -184,6 +187,7 @@ function resetLobby(room) {
 function performAction(room, actor, type, targetId) {
     room.reactions = {};
     room.lastAction = null;
+    room.decisionDeadline = Date.now() + 30000;
     if (type === 'income') {
         room.pending = { type, actorId: actor.id, targetId: null, responded: new Set() };
         resolveAction(room);

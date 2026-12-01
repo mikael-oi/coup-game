@@ -1,7 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { handleApi, sendJson } = require('./socket/events');
+const { handleApi, sendJson, advanceDecisionTimers } = require('./socket/events');
 const { rooms } = require('./rooms/roomManager');
 
 const PORT = Number(process.env.PORT || 4173);
@@ -115,6 +115,8 @@ setInterval(() => {
         if (Date.now() - (room.touched || 0) > 6 * 3600e3) rooms.delete(code);
     }
 }, 600000).unref();
+
+setInterval(advanceDecisionTimers, 500).unref();
 
 server.listen(PORT, () => console.log(`Coup multiplayer server listening on port ${PORT}`));
 

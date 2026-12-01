@@ -55,6 +55,7 @@ function stateFor(room, viewerToken) {
         deckCount: room.deck.length,
         treasury: room.treasury,
         phase: room.phase,
+        decisionDeadline: room.decisionDeadline || null,
         reactions: { ...(room.reactions || {}) },
         turnIndex: ordered.findIndex(player => room.players[room.turnIndex]?.id === player.id),
         turnPlayerId: room.players[room.turnIndex]?.id || null,

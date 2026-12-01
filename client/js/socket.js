@@ -26,6 +26,7 @@ async function apiPost(path, body) {
         let lastLogKey = '', netExchangeKey = '', netSelected = [];
         const show = (id, on) => { const m = document.getElementById(id); m.classList.toggle('hidden', !on); m.classList.toggle('flex', on); };
         const netPost = async (path, extra = {}) => {
+            if (typeof clearLocalDecisionTimer === 'function') clearLocalDecisionTimer();
             try { await apiPost(path, { roomCode: networkRoomCode, playerId: networkPlayerId, ...extra }); }
             catch (error) { updateStage(currentLanguage === 'ar' ? 'تعذر تنفيذ الطلب' : 'Request failed', error.message); }
             await syncNetworkState();
@@ -140,6 +141,24 @@ async function apiPost(path, body) {
                     ? `اللاعبون ${room.players.length}/6 • البوتات ${botCount}`
                     : `${room.players.length}/6 players • ${botCount} bots`;
                 roomStatus.classList.remove('hidden');
+
+                const timerElement = document.getElementById('action-timer');
+                if (room.started && room.decisionDeadline) {
+                    const remaining = Math.max(0, Math.ceil((room.decisionDeadline - Date.now()) / 1000));
+                    if (remaining > 0) {
+                        timerElement.textContent = `${remaining}s`;
+                        timerElement.classList.remove('hidden');
+                        timerElement.classList.toggle('timer-danger', remaining <= 10);
+                    } else {
+                        timerElement.textContent = '0s';
+                        timerElement.classList.remove('hidden');
+                        timerElement.classList.add('timer-danger');
+                    }
+                } else {
+                    timerElement.textContent = '';
+                    timerElement.classList.add('hidden');
+                    timerElement.classList.remove('timer-danger');
+                }
 
                 const controls = document.getElementById('reaction-controls');
                 if (!room.started) {
