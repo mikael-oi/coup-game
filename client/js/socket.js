@@ -44,12 +44,10 @@ async function apiPost(path, body) {
             const latestEvent = room.log?.[0] ? `آخر حدث: ${room.log[0]}` : '';
             let title = '', desc = '', html = '';
             if (ph === 'ACTION_CHALLENGE' && pa) {
-                title = currentLanguage === 'ar'
-                    ? `الدور الحالي: ${byId(pa.actorId)}`
-                    : `Current turn: ${byId(pa.actorId)}`;
+                title = currentLanguage === 'ar' ? 'هل الادعاء صادق؟' : 'Is the claim truthful?';
                 desc = currentLanguage === 'ar'
-                    ? `${actionNames[pa.type] || pa.type}${pa.targetId ? ` ضد ${byId(pa.targetId)}` : ''} • يدّعي ${characterName(pa.claimedChar)}`
-                    : `${actionNames[pa.type] || pa.type}${pa.targetId ? ` against ${byId(pa.targetId)}` : ''} • claims ${characterName(pa.claimedChar)}`;
+                    ? `${byId(pa.actorId)}: ${actionNames[pa.type] || pa.type} • يدّعي ${characterName(pa.claimedChar)}`
+                    : `${byId(pa.actorId)}: ${actionNames[pa.type] || pa.type} • claims ${characterName(pa.claimedChar)}`;
                 if (mine) html = btn('bg-red-700 hover:bg-red-600', '✕ كاذب', "netPost('/api/respond',{decision:'challenge'})") + btn('bg-emerald-700 hover:bg-emerald-600', '✓ صادق', "netPost('/api/respond',{decision:'pass'})");
             } else if (ph === 'BLOCK_RESPONSE' && pa) {
                 const opts = pa.type === 'foreign_aid' ? ['duke'] : pa.type === 'assassinate' ? ['contessa'] : ['captain', 'ambassador'];
@@ -63,8 +61,8 @@ async function apiPost(path, body) {
                         : (actionNames[pa.type] || pa.type));
                 if (mine) html = opts.map(c => btn('bg-sky-700 hover:bg-sky-600', `🛡️ صدّ بـ${characterName(c)}`, `netPost('/api/block',{char:'${c}'})`)).join('') + btn('bg-slate-700 hover:bg-slate-600', 'لا صدّ', "netPost('/api/respond',{decision:'pass'})");
             } else if (ph === 'BLOCK_CHALLENGE' && pa) {
-                title = `${byId(pa.blockerId)} يصدّ مدّعياً ${characterName(pa.blockChar)}`;
-                desc = `${latestEvent}. ${mine ? (currentLanguage === 'ar' ? 'هل تصدّق الصدّ؟' : 'Do you believe the block?') : (currentLanguage === 'ar' ? 'بانتظار ردود اللاعبين...' : 'Waiting for player responses...')}`;
+                title = currentLanguage === 'ar' ? 'هل الصدّ صادق؟' : 'Is the block truthful?';
+                desc = `${byId(pa.blockerId)} • يدّعي ${characterName(pa.blockChar)}`;
                 if (mine) html = btn('bg-red-700 hover:bg-red-600', '✕ كاذب', "netPost('/api/respond',{decision:'challenge'})") + btn('bg-emerald-700 hover:bg-emerald-600', '✓ صادق', "netPost('/api/respond',{decision:'pass'})");
             } else if (ph === 'LOSE_INFLUENCE') {
                 title = 'كشف نفوذ'; desc = `بانتظار ${byId(room.pendingInfluence?.playerId)} ليختار البطاقة.`;

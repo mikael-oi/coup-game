@@ -350,11 +350,11 @@ function startLocalDecisionTimer(callback) {
             const actor = state.players[act.actorId];
             const target = act.targetId !== null ? state.players[act.targetId] : null;
             const title = currentLanguage === 'ar'
-                ? `الدور الحالي: ${actor.name}`
-                : `Current turn: ${actor.name}`;
+                ? 'هل الادعاء صادق؟'
+                : 'Is the claim truthful?';
             const desc = currentLanguage === 'ar'
-                ? `${getMetaName(meta)}${target ? ` ضد ${target.name}` : ''} • يدّعي ${characterName(meta.char)}`
-                : `${getMetaName(meta)}${target ? ` against ${target.name}` : ''} • claims ${characterName(meta.char)}`;
+                ? `${actor.name}: ${getMetaName(meta)}${target ? ` ضد ${target.name}` : ''} • يدّعي ${characterName(meta.char)}`
+                : `${actor.name}: ${getMetaName(meta)}${target ? ` against ${target.name}` : ''} • claims ${characterName(meta.char)}`;
 
             if (act.actorId !== 0 && !state.players[0].eliminated) {
                 updateStage(title, desc);
@@ -510,15 +510,12 @@ function startLocalDecisionTimer(callback) {
             renderAll();
 
             state.phase = 'REACTION_BLOCK';
-            const title = currentLanguage === 'ar'
-                ? `${blocker.name} صدّ الحركة بـ (${characterName(claimedChar)})!`
-                : `${blocker.name} blocked with (${characterName(claimedChar)})!`;
+            const title = currentLanguage === 'ar' ? 'هل الصدّ صادق؟' : 'Is the block truthful?';
+            const desc = `${blocker.name} • يدّعي ${characterName(claimedChar)}`;
             
             if (blockerId !== 0 && !state.players[0].eliminated) {
                 // Human can challenge the bot's block
-                updateStage(title, currentLanguage === 'ar'
-                    ? 'هل تصدّق أنه يملك هذه البطاقة أم تتحدّى الصد؟'
-                    : 'Do you believe they hold this card or challenge the block?');
+                updateStage(title, desc);
                 startLocalDecisionTimer(() => {
                     if (state.phase !== 'REACTION_BLOCK') return;
                     hideReactionControls();
