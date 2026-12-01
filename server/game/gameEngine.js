@@ -118,6 +118,13 @@ function resolveChallenge(room, challengerId, claimantId, char, claimStage) {
     const action = room.pending;
     const truthful = claimant && activeCards(claimant).some(card => card.char === char);
     action.responded = new Set();
+    room.lastChallenge = {
+        truthful,
+        challengerId,
+        claimantId,
+        char,
+        stage: claimStage
+    };
     if (truthful) {
         replaceClaimedCard(room, claimant, char);
         addLog(room, `ثبت ${claimant.name} امتلاكه بطاقة ${CHAR_AR[char]}، فاستبدلها وخسر المتحدي نفوذاً.`);
@@ -159,6 +166,8 @@ function startGame(room) {
     room.reactions = {};
     room.winnerId = null;
     room.lastAction = null;
+    room.lastChallenge = null;
+    room.lastChallenge = null;
     room.decisionDeadline = Date.now() + 30000;
     room.log = ['بدأت جولة جديدة!'];
 }
@@ -187,6 +196,7 @@ function resetLobby(room) {
 function performAction(room, actor, type, targetId) {
     room.reactions = {};
     room.lastAction = null;
+    room.lastChallenge = null;
     room.decisionDeadline = Date.now() + 30000;
     if (type === 'income') {
         room.pending = { type, actorId: actor.id, targetId: null, responded: new Set() };

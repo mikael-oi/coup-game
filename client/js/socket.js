@@ -23,7 +23,7 @@ async function apiPost(path, body) {
             return result;
         }
 
-        let lastLogKey = '', netExchangeKey = '', netSelected = [];
+        let lastLogKey = '', lastChallengeKey = '', netExchangeKey = '', netSelected = [];
         const show = (id, on) => { const m = document.getElementById(id); m.classList.toggle('hidden', !on); m.classList.toggle('flex', on); };
         const netPost = async (path, extra = {}) => {
             if (typeof clearLocalDecisionTimer === 'function') clearLocalDecisionTimer();
@@ -133,6 +133,7 @@ async function apiPost(path, body) {
                 state.treasury = room.treasury;
                 state.reactions = room.reactions || {};
                 state.lastAction = room.lastAction || null;
+                state.lastChallenge = room.lastChallenge || null;
                 state.canAddBot = !room.started && room.hostId === me && room.players.length < 6;
 
                 const roomStatus = document.getElementById('room-status');
@@ -180,7 +181,40 @@ async function apiPost(path, body) {
                     const turnName = room.players.find(p => p.id === room.turnPlayerId)?.name || '';
                     const latestEvent = room.log?.[0] ? `آخر حدث: ${room.log[0]}` : '';
                     const lastAction = room.lastAction;
-                    if (lastAction) {
+                    const challenge = room.lastChallenge;
+                    if (challenge) {
+                        const challenger = room.players.find(player => player.id === challenge.challengerId);
+                        const claimant = room.players.find(player => player.id === challenge.claimantId);
+                        const charName = characterName(challenge.char);
+                        if (challenge.truthful) {
+                            updateStage(
+                                currentLanguage === 'ar' ? 'النتيجة: صادق ✓' : 'Result: Truthful ✓',
+                                currentLanguage === 'ar'
+                                    ? `${claimant?.name || ''} يملك بطاقة ${charName}. يخسر ${challenger?.name || 'المتحدّي'} النفوذ.`
+                                    : `${claimant?.name || ''} holds ${charName}. ${challenger?.name || 'The challenger'} loses influence.`
+                            );
+                        } else {
+                            updateStage(
+                                currentLanguage === 'ar' ? 'النتيجة: كاذب ✕' : 'Result: Bluff ✕',
+                                currentLanguage === 'ar'
+                                    ? `${claimant?.name || ''} لا يملك بطاقة ${charName}. يخسر النفوذ وتلغي الحركة.`
+                                    : `${claimant?.name || ''} does not hold ${charName}. Loses influence and the action is cancelled.`
+                            );
+                        }
+                        const challengeKey = `${challenge.challengerId}-${challenge.claimantId}-${challenge.char}-${challenge.truthful}-${challenge.stage}-${room.log?.[0] || ''}`;
+                        if (challengeKey !== lastChallengeKey) {
+                            lastChallengeKey = challengeKey;
+                            showGameEvent(
+                                currentLanguage === 'ar' ? 'نتيجة التحدّي' : 'CHALLENGE RESULT',
+                                currentLanguage === 'ar'
+                                    ? (challenge.truthful ? 'صادق ✓' : 'كاذب ✕')
+                                    : (challenge.truthful ? 'Truthful ✓' : 'Bluff ✕'),
+                                `${claimant?.name || ''} • ${charName}`,
+                                challenge.truthful ? 'success' : 'danger'
+                            );
+                            animateBurst('card', challenge.truthful ? '✓' : '✕');
+                        }
+                    } else if (lastAction) {
                         const actor = room.players.find(player => player.id === lastAction.actorId);
                         const actionNames = currentLanguage === 'ar'
                             ? { income: 'الدخل', foreign_aid: 'المساعدة الخارجية', tax: 'ضريبة الدوق', steal: 'السرقة', coup: 'الانقلاب', assassinate: 'الاغتيال', exchange: 'التبادل' }

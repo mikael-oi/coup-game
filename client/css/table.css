@@ -721,6 +721,13 @@ body.table-theme > header { z-index: 30; }
 }
 
 @media (min-width: 1000px) {
+    .game-event-overlay {
+        top: 76px;
+        width: 390px;
+        padding: 9px 14px;
+    }
+    .event-title { font-size: 16px; }
+    .event-desc { font-size: 12px; }
     body.table-theme {
         overflow: hidden;
         background-position: center center;
@@ -807,8 +814,8 @@ body.table-theme > header { z-index: 30; }
         top: 0;
         left: 50%;
         z-index: 7;
-        width: 600px;
-        height: 118px;
+        width: 520px;
+        height: 108px;
         padding: 7px 14px;
         transform: translateX(-50%);
         border-color: rgba(93, 222, 255, .28);
@@ -820,8 +827,9 @@ body.table-theme > header { z-index: 30; }
         margin-top: 0;
     }
 
-    #stage-title { font-size: 15px; }
-    #stage-desc { font-size: 11px; }
+    #stage-title { font-size: 15px; line-height: 1.15; }
+    #stage-desc { font-size: 12px; line-height: 1.25; }
+    #reaction-controls { gap: 6px; }
 
     #human-section {
         position: absolute;

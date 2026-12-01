@@ -61,6 +61,7 @@ function stateFor(room, viewerToken) {
         turnPlayerId: room.players[room.turnIndex]?.id || null,
         winnerId: room.winnerId,
         lastAction: room.lastAction || null,
+        lastChallenge: room.lastChallenge || null,
         pendingInfluence: room.pendingInfluence,
         pendingAction: pending ? {
             type: pending.type,

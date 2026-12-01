@@ -146,6 +146,7 @@ test('truthful challenge replaces claimant card and loses challenger influence',
 
   assert.equal(challenger.cards.every(card => card.revealed), false);
   assert.equal(activeCards(claimant).length, 2);
+  assert.equal(room.lastChallenge.truthful, true);
 });
 
 test('finishTurn skips eliminated players and finds the winner', () => {

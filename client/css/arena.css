@@ -27,8 +27,8 @@
     .stage-banner {
         left: 47%;
         top: calc(var(--table-top) + var(--table-w) / 2.3 * 0.55);
-        width: 600px;
-        height: 118px;
+        width: 520px;
+        height: 108px;
         box-sizing: border-box;
         padding: 8px 14px;
         border-radius: 16px;
@@ -36,6 +36,6 @@
         background: rgba(5, 11, 35, .82);
         backdrop-filter: blur(8px);
     }
-    #stage-title { font-size: 14px; }
-    #stage-desc { font-size: 11px; line-height: 1.35; }
+    #stage-title { font-size: 15px; line-height: 1.15; }
+    #stage-desc { font-size: 12px; line-height: 1.25; }
 }
