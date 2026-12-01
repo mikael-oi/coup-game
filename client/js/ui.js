@@ -212,13 +212,11 @@ function createCoinDisplay(count, compact = false) {
 
         function showGameEvent(kicker, title, desc, kind = 'normal') {
             const overlay = document.getElementById('game-event-overlay');
-            if (!overlay) return;
-            overlay.querySelector('.event-kicker').textContent = kicker;
-            overlay.querySelector('.event-title').textContent = title;
-            overlay.querySelector('.event-desc').textContent = desc;
-            overlay.className = `game-event-overlay event-${kind}`;
+            if (overlay) {
+                overlay.className = 'game-event-overlay hidden';
+            }
+            updateStage(title, desc);
             clearTimeout(eventOverlayTimer);
-            eventOverlayTimer = setTimeout(() => overlay.classList.add('hidden'), 2600);
         }
 
         function animateBurst(kind = 'coin', icon = '🪙') {
