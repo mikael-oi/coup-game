@@ -35,8 +35,9 @@ function advanceDecisionTimers() {
             if (room.phase === 'ACTION_CHALLENGE' && allResponded(room, claimantId)) {
                 advanceAfterActionClaim(room);
             } else if (room.phase === 'BLOCK_CHALLENGE') {
-                const remainingHumans = alive(room).filter(player => !player.isBot && player.id !== claimantId);
-                if (remainingHumans.every(player => pending.responded.has(player.id))) finishTurn(room);
+                if (allResponded(room, claimantId)) {
+                    finishTurn(room);
+                }
             }
             advanceBots(room);
         } else if (room.phase === 'BLOCK_RESPONSE' && room.pending) {
