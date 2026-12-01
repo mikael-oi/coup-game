@@ -210,12 +210,6 @@ function createCoinDisplay(count, compact = false) {
         function updateStage(title, desc) {
             document.getElementById('stage-title').textContent = title;
             document.getElementById('stage-desc').textContent = desc;
-            const banner = document.querySelector('.stage-banner');
-            if (banner) {
-                banner.classList.remove('event-update');
-                void banner.offsetWidth;
-                banner.classList.add('event-update');
-            }
         }
 
         let eventOverlayTimer = null;
@@ -226,6 +220,7 @@ function createCoinDisplay(count, compact = false) {
                 overlay.className = 'game-event-overlay hidden';
             }
             updateStage(title, desc);
+            window.stageEventUntil = Date.now() + 2800;
             clearTimeout(eventOverlayTimer);
         }
 

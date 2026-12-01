@@ -518,7 +518,7 @@ body.table-theme > header { z-index: 30; }
 .event-title { color: #fff; font-size: 17px; font-weight: 950; }
 .event-desc { color: #dbeafe; font-size: 12px; margin-top: 3px; }
 
-.stage-banner.event-update { animation: stageFlash .62s ease-out; }
+.stage-banner.event-update { animation: none; }
 .stage-banner.event-danger { border-color: rgba(248, 113, 113, .9); box-shadow: 0 8px 24px rgba(0, 0, 0, .4), 0 0 18px rgba(239, 68, 68, .25); }
 .stage-banner.event-success { border-color: rgba(52, 211, 153, .9); box-shadow: 0 8px 24px rgba(0, 0, 0, .4), 0 0 18px rgba(16, 185, 129, .22); }
 .stage-banner.event-gold { border-color: rgba(251, 191, 36, .9); box-shadow: 0 8px 24px rgba(0, 0, 0, .4), 0 0 18px rgba(245, 158, 11, .22); }

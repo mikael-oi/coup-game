@@ -205,11 +205,12 @@ async function apiPost(path, body) {
                     }
                 } else if (!renderReactions(room, me)) {
                     controls.classList.add('hidden'); controls.classList.remove('flex');
+                    const preserveStageEvent = window.stageEventUntil && Date.now() < window.stageEventUntil;
                     const turnName = room.players.find(p => p.id === room.turnPlayerId)?.name || '';
                     const latestEvent = room.log?.[0] ? `آخر حدث: ${room.log[0]}` : '';
                     const lastAction = room.lastAction;
                     const challenge = room.lastChallenge;
-                    if (challenge) {
+                    if (!preserveStageEvent && challenge) {
                         const challenger = room.players.find(player => player.id === challenge.challengerId);
                         const claimant = room.players.find(player => player.id === challenge.claimantId);
                         const charName = characterName(challenge.char);
@@ -241,7 +242,7 @@ async function apiPost(path, body) {
                             );
                             animateBurst('card', challenge.truthful ? '✓' : '✕');
                         }
-                    } else if (lastAction) {
+                    } else if (!preserveStageEvent && lastAction) {
                         const actor = room.players.find(player => player.id === lastAction.actorId);
                         const actionNames = currentLanguage === 'ar'
                             ? { income: 'الدخل', foreign_aid: 'المساعدة الخارجية', tax: 'ضريبة الدوق', steal: 'السرقة', coup: 'الانقلاب', assassinate: 'الاغتيال', exchange: 'التبادل' }
@@ -255,7 +256,7 @@ async function apiPost(path, body) {
                             desc = `${name} سرق ${lastAction.amount} عملة — رصيده: ${lastAction.actorCoinsBefore} ← ${lastAction.actorCoinsAfter}`;
                         }
                         updateStage(title, desc);
-                    } else {
+                    } else if (!preserveStageEvent) {
                         updateStage(`الدور الحالي: ${turnName}`,
                             `${room.turnPlayerId === me ? 'دورك الآن — اختر حركتك.' : 'بانتظار حركة اللاعب...'}` +
                             (latestEvent ? ` • ${latestEvent}` : ''));
