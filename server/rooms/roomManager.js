@@ -54,7 +54,7 @@ function createRoom(rawName, rawAvatarId) {
         code, hostId: id, started: false, deck: [], players: [],
         turnIndex: 0, phase: 'LOBBY', pendingInfluence: null,
         pending: null, exchange: null, continuation: null, reactions: {},
-        treasury: 30, log: ['تم إنشاء الغرفة'], winnerId: null
+        treasury: 30, log: ['تم إنشاء الغرفة'], winnerId: null, lastAction: null
     };
     room.players.push({ id, token, name, avatarId, coins: 2, cards: [], eliminated: false });
     rooms.set(code, room);

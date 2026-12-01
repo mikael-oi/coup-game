@@ -50,25 +50,38 @@ function resolveAction(room) {
     if (!actor || actor.eliminated) return finishTurn(room);
 
     if (action.type === 'income') {
+        const coinsBefore = actor.coins;
         const amount = Math.min(1, room.treasury);
         actor.coins += amount;
         room.treasury -= amount;
         addLog(room, `حصل ${actor.name} على ${amount} عملة.`);
+        room.lastAction = { type: action.type, actorId: actor.id, targetId: null, amount, coinsBefore, coinsAfter: actor.coins };
     } else if (action.type === 'foreign_aid') {
+        const coinsBefore = actor.coins;
         const amount = Math.min(2, room.treasury);
         actor.coins += amount;
         room.treasury -= amount;
         addLog(room, `حصل ${actor.name} على ${amount} عملة كمساعدة خارجية.`);
+        room.lastAction = { type: action.type, actorId: actor.id, targetId: null, amount, coinsBefore, coinsAfter: actor.coins };
     } else if (action.type === 'tax') {
+        const coinsBefore = actor.coins;
         const amount = Math.min(3, room.treasury);
         actor.coins += amount;
         room.treasury -= amount;
         addLog(room, `حصل ${actor.name} على ${amount} عملة بالضريبة.`);
+        room.lastAction = { type: action.type, actorId: actor.id, targetId: null, amount, coinsBefore, coinsAfter: actor.coins };
     } else if (action.type === 'steal' && target && !target.eliminated) {
+        const actorCoinsBefore = actor.coins;
+        const targetCoinsBefore = target.coins;
         const amount = Math.min(2, target.coins);
         target.coins -= amount;
         actor.coins += amount;
         addLog(room, `سرق ${actor.name} ${amount} عملة من ${target.name}.`);
+        room.lastAction = {
+            type: action.type, actorId: actor.id, targetId: target.id,
+            amount, actorCoinsBefore, actorCoinsAfter: actor.coins,
+            targetCoinsBefore, targetCoinsAfter: target.coins
+        };
     } else if ((action.type === 'coup' || action.type === 'assassinate') && target && !target.eliminated) {
         addLog(room, action.type === 'coup'
             ? `نفذ ${actor.name} انقلاباً ضد ${target.name}.`
@@ -143,6 +156,7 @@ function startGame(room) {
     room.exchange = null;
     room.reactions = {};
     room.winnerId = null;
+    room.lastAction = null;
     room.log = ['بدأت جولة جديدة!'];
 }
 
@@ -157,6 +171,7 @@ function resetLobby(room) {
     room.exchange = null;
     room.reactions = {};
     room.winnerId = null;
+    room.lastAction = null;
     room.treasury = 30;
     room.players.forEach(player => {
         player.coins = 2;
@@ -168,6 +183,7 @@ function resetLobby(room) {
 
 function performAction(room, actor, type, targetId) {
     room.reactions = {};
+    room.lastAction = null;
     if (type === 'income') {
         room.pending = { type, actorId: actor.id, targetId: null, responded: new Set() };
         resolveAction(room);

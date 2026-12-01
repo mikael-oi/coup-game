@@ -59,6 +59,7 @@ function stateFor(room, viewerToken) {
         turnIndex: ordered.findIndex(player => room.players[room.turnIndex]?.id === player.id),
         turnPlayerId: room.players[room.turnIndex]?.id || null,
         winnerId: room.winnerId,
+        lastAction: room.lastAction || null,
         pendingInfluence: room.pendingInfluence,
         pendingAction: pending ? {
             type: pending.type,

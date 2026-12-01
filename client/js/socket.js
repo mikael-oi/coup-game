@@ -131,6 +131,7 @@ async function apiPost(path, body) {
                 state.deck = new Array(room.deckCount).fill('');
                 state.treasury = room.treasury;
                 state.reactions = room.reactions || {};
+                state.lastAction = room.lastAction || null;
                 state.canAddBot = !room.started && room.hostId === me && room.players.length < 6;
 
                 const roomStatus = document.getElementById('room-status');
@@ -159,9 +160,26 @@ async function apiPost(path, body) {
                     controls.classList.add('hidden'); controls.classList.remove('flex');
                     const turnName = room.players.find(p => p.id === room.turnPlayerId)?.name || '';
                     const latestEvent = room.log?.[0] ? `آخر حدث: ${room.log[0]}` : '';
-                    updateStage(`الدور الحالي: ${turnName}`,
-                        `${room.turnPlayerId === me ? 'دورك الآن — اختر حركتك.' : 'بانتظار حركة اللاعب...'}` +
-                        (latestEvent ? ` • ${latestEvent}` : ''));
+                    const lastAction = room.lastAction;
+                    if (lastAction) {
+                        const actor = room.players.find(player => player.id === lastAction.actorId);
+                        const actionNames = currentLanguage === 'ar'
+                            ? { income: 'الدخل', foreign_aid: 'المساعدة الخارجية', tax: 'ضريبة الدوق', steal: 'السرقة', coup: 'الانقلاب', assassinate: 'الاغتيال', exchange: 'التبادل' }
+                            : { income: 'Income', foreign_aid: 'Foreign Aid', tax: 'Duke Tax', steal: 'Steal', coup: 'Coup', assassinate: 'Assassinate', exchange: 'Exchange' };
+                        const name = actor?.name || '';
+                        let title = `${actionNames[lastAction.type] || lastAction.type} — نجحت الحركة`;
+                        let desc = latestEvent;
+                        if (lastAction.coinsBefore !== undefined) {
+                            desc = `${name} أخذ ${lastAction.amount} ${currentLanguage === 'ar' ? 'عملة' : 'coin(s)'} — الرصيد: ${lastAction.coinsBefore} ← ${lastAction.coinsAfter}`;
+                        } else if (lastAction.type === 'steal') {
+                            desc = `${name} سرق ${lastAction.amount} عملة — رصيده: ${lastAction.actorCoinsBefore} ← ${lastAction.actorCoinsAfter}`;
+                        }
+                        updateStage(title, desc);
+                    } else {
+                        updateStage(`الدور الحالي: ${turnName}`,
+                            `${room.turnPlayerId === me ? 'دورك الآن — اختر حركتك.' : 'بانتظار حركة اللاعب...'}` +
+                            (latestEvent ? ` • ${latestEvent}` : ''));
+                    }
                 }
 
                 // server log (newest first on the server)
