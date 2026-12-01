@@ -27,15 +27,14 @@
     .stage-banner {
         left: 47%;
         top: calc(var(--table-top) + var(--table-w) / 2.3 * 0.55);
-        width: min(560px, calc(var(--table-w) * 0.52));
+        width: 600px;
+        height: 118px;
+        box-sizing: border-box;
         padding: 8px 14px;
         border-radius: 16px;
         border-color: rgba(120, 235, 255, .4);
         background: rgba(5, 11, 35, .82);
         backdrop-filter: blur(8px);
-    }
-    .stage-banner:has(#reaction-controls:not(.hidden)) {
-        width: min(600px, calc(var(--table-w) * 0.6));
     }
     #stage-title { font-size: 14px; }
     #stage-desc { font-size: 11px; line-height: 1.35; }

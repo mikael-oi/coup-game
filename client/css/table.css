@@ -339,7 +339,10 @@ body.table-theme > header { z-index: 30; }
 /* ---------- Banner (turn message + reaction buttons) ---------- */
 .stage-banner {
     margin: 0 auto;
-    width: min(100%, 760px);
+    width: min(600px, calc(100% - 24px));
+    height: 118px;
+    box-sizing: border-box;
+    overflow: hidden;
     padding: 10px 14px;
     border-radius: 16px;
     background: rgba(14, 18, 52, .9);
@@ -352,7 +355,7 @@ body.table-theme > header { z-index: 30; }
 .stage-banner .game-live-status {
     position: static;
     width: auto;
-    height: auto;
+    height: 58px;
     margin: 0;
     overflow: visible;
     clip: auto;
@@ -406,9 +409,7 @@ body.table-theme > header { z-index: 30; }
     from { opacity: 0; transform: translateY(-8px); }
     to { opacity: 1; transform: translateY(0); }
 }
-.stage-banner {
-    animation: bannerEnter .28s ease-out;
-}
+.stage-banner { animation: none; }
 .coup-card, .mini-card {
     transition: transform .22s ease, filter .22s ease, opacity .22s ease;
 }
@@ -437,7 +438,7 @@ body.table-theme > header { z-index: 30; }
 .event-title { color: #fff; font-size: 17px; font-weight: 950; }
 .event-desc { color: #dbeafe; font-size: 12px; margin-top: 3px; }
 
-.stage-banner.event-update { animation: stageFlash .62s ease-out; }
+.stage-banner.event-update { animation: none; }
 .stage-banner.event-danger { border-color: rgba(248, 113, 113, .9); box-shadow: 0 8px 24px rgba(0, 0, 0, .4), 0 0 18px rgba(239, 68, 68, .25); }
 .stage-banner.event-success { border-color: rgba(52, 211, 153, .9); box-shadow: 0 8px 24px rgba(0, 0, 0, .4), 0 0 18px rgba(16, 185, 129, .22); }
 .stage-banner.event-gold { border-color: rgba(251, 191, 36, .9); box-shadow: 0 8px 24px rgba(0, 0, 0, .4), 0 0 18px rgba(245, 158, 11, .22); }
@@ -483,7 +484,10 @@ body.table-theme > header { z-index: 30; }
 #stage-title { font-size: clamp(14px, 2vw, 18px); font-weight: 900; color: #fff; margin: 0; }
 #stage-desc { font-size: clamp(11px, 1.5vw, 13px); color: #b8c4ee; margin: 2px 0 0; }
 
-#reaction-controls { margin-top: 10px; }
+#reaction-controls {
+    height: 42px;
+    margin-top: 4px;
+}
 #reaction-controls.hidden { display: none; }
 
 /* ---------- Human dock ---------- */
@@ -803,17 +807,13 @@ body.table-theme > header { z-index: 30; }
         top: 0;
         left: 50%;
         z-index: 7;
-        width: min(520px, 48vw);
+        width: 600px;
+        height: 118px;
         padding: 7px 14px;
         transform: translateX(-50%);
         border-color: rgba(93, 222, 255, .28);
         background: rgba(5, 11, 35, .76);
         box-shadow: 0 6px 18px rgba(0, 0, 0, .26);
-    }
-
-    .stage-banner:has(#reaction-controls:not(.hidden)) {
-        width: min(720px, 72vw);
-        padding: 5px 8px;
     }
 
     .stage-banner:has(#reaction-controls:not(.hidden)) #reaction-controls {
