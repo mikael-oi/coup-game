@@ -102,6 +102,8 @@ function advanceBots(room) {
                 if (shouldChallenge(room, bot, char, isTarget)) {
                     const claimant = room.players.find(player => player.id === claimantId);
                     room.reactions[bot.id] = 'challenge';
+                    room.players.forEach(player => { player.speech = ''; });
+                    bot.speech = 'أتحدّى ادعاءك!';
                     addLog(room, `تحدّى ${bot.name} ادعاء ${claimant.name} (${CHAR_AR[char]}).`);
                     resolveChallenge(room, bot.id, claimantId, char, stage);
                     challenged = true;
@@ -138,6 +140,8 @@ function advanceBots(room) {
             if (bot) {
                 const blockChar = chooseBotBlock(bot, room.pending);
                 if (blockChar) {
+                    room.players.forEach(player => { player.speech = ''; });
+                    bot.speech = `أصدّ الحركة ببطاقة ${CHAR_AR[blockChar]}!`;
                     room.pending.blockerId = bot.id;
                     room.pending.blockChar = blockChar;
                     room.pending.responded = new Set();

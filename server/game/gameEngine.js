@@ -115,7 +115,10 @@ function resolveAction(room) {
 
 function resolveChallenge(room, challengerId, claimantId, char, claimStage) {
     const claimant = room.players.find(player => player.id === claimantId);
+    const challenger = room.players.find(player => player.id === challengerId);
     const action = room.pending;
+    room.players.forEach(player => { player.speech = ''; });
+    if (challenger) challenger.speech = 'أتحدّى ادعاءك!';
     const truthful = claimant && activeCards(claimant).some(card => card.char === char);
     action.responded = new Set();
     room.lastChallenge = {
@@ -126,6 +129,7 @@ function resolveChallenge(room, challengerId, claimantId, char, claimStage) {
         stage: claimStage
     };
     if (truthful) {
+        claimant.speech = `هذه بطاقتي ${CHAR_AR[char]}!`;
         replaceClaimedCard(room, claimant, char);
         addLog(room, `ثبت ${claimant.name} امتلاكه بطاقة ${CHAR_AR[char]}، فاستبدلها وخسر المتحدي نفوذاً.`);
         loseInfluence(room, challengerId, `فشل تحديك لادعاء ${claimant.name}.`, () => {
@@ -133,6 +137,7 @@ function resolveChallenge(room, challengerId, claimantId, char, claimStage) {
             else finishTurn(room);
         });
     } else {
+        claimant.speech = 'تم كشف ادّعائي!';
         addLog(room, `كان ادعاء ${claimant.name} بامتلاك ${CHAR_AR[char]} كاذباً.`);
         if (claimStage === 'ACTION_CHALLENGE' && action.type === 'assassinate') {
             claimant.coins += 3;
@@ -197,6 +202,17 @@ function performAction(room, actor, type, targetId) {
     room.reactions = {};
     room.lastAction = null;
     room.lastChallenge = null;
+    room.players.forEach(player => { player.speech = ''; });
+    const actionText = {
+        income: 'أعلن دخلاً',
+        foreign_aid: 'طلب مساعدة خارجية',
+        tax: 'أعلن ضريبة الدوق',
+        steal: 'أعلن السرقة',
+        assassinate: 'أعلن اغتيالاً',
+        coup: 'نفّذ انقلاباً',
+        exchange: 'أعلن التبادل'
+    };
+    actor.speech = actionText[type] || 'نفّذ حركة';
     room.decisionDeadline = Date.now() + 30000;
     if (type === 'income') {
         room.pending = { type, actorId: actor.id, targetId: null, responded: new Set() };

@@ -93,7 +93,7 @@ function stateFor(room, viewerToken) {
             cards: player.cards.map(card => player.id === viewerId || card.revealed
                 ? { char: card.char, revealed: card.revealed }
                 : { char: null, revealed: false }),
-            speech: ''
+            speech: player.speech || ''
         }))
     };
 }

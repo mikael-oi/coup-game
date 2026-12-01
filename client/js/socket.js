@@ -124,7 +124,7 @@ async function apiPost(path, body) {
                     name: player.isBot ? (currentLanguage === 'ar' ? player.nameAr : player.nameEn) : player.name,
                     isHuman: player.id === me, isBot: player.isBot, avatar: avatarFor(player.id),
                     avatarId: player.avatarId || null,
-                    coins: player.coins, cards: player.cards, eliminated: player.eliminated, speech: ''
+                    coins: player.coins, cards: player.cards, eliminated: player.eliminated, speech: player.speech || ''
                 }));
                 const currentPlayer = room.players.find(player => player.id === me);
                 if (currentPlayer?.avatarId && PLAYER_AVATAR_IDS.includes(currentPlayer.avatarId)) {

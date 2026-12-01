@@ -313,6 +313,13 @@ body.table-theme > header { z-index: 30; }
     overflow: hidden;
     text-overflow: ellipsis;
     box-shadow: 0 4px 10px rgba(0, 0, 0, .45);
+    white-space: nowrap;
+    animation: speechPop .28s ease-out;
+}
+
+@keyframes speechPop {
+    from { opacity: 0; transform: translate(-50%, -95%) scale(.86); }
+    to { opacity: 1; transform: translate(-50%, -105%) scale(1); }
 }
 
 /* Sunburst around whoever's turn it is (like the reference) */
