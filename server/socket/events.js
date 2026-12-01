@@ -3,7 +3,7 @@ const { ACTION_COSTS, ACTION_TYPES, TARGET_ACTIONS } = require('../security/vali
 const { shuffle } = require('../game/deck');
 const { CHAR_AR, addLog, alive, allResponded, blockEligible, stateFor } = require('../game/rules');
 const { advanceBots } = require('../game/bots');
-const { advanceAfterActionClaim, performAction, resolveAction, resolveChallenge, startGame } = require('../game/gameEngine');
+const { advanceAfterActionClaim, performAction, resolveAction, resolveChallenge, startGame, resetLobby } = require('../game/gameEngine');
 const { finishTurn } = require('../game/turnManager');
 
 function readJson(req) {
@@ -260,8 +260,7 @@ async function handleApi(req, res) {
         if (!room) return sendJson(res, 404, { error: 'الغرفة غير موجودة' });
         if (room.hostId !== getPlayerId(room, body.playerId)) return sendJson(res, 403, { error: 'فقط المضيف يستطيع إعادة الجولة' });
         if (room.phase !== 'GAME_OVER') return sendJson(res, 400, { error: 'لا يمكن إعادة الجولة قبل انتهائها' });
-        startGame(room);
-        advanceBots(room);
+        resetLobby(room);
         return sendJson(res, 200, { ok: true });
     }
     return sendJson(res, 404, { error: 'المسار غير موجود' });

@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const { createDeck, shuffle, TYPES } = require('../server/game/deck');
 const { activeCards, alive, blockEligible, stateFor } = require('../server/game/rules');
-const { startGame, performAction, resolveChallenge, advanceAfterActionClaim, resolveAction } = require('../server/game/gameEngine');
+const { startGame, resetLobby, performAction, resolveChallenge, advanceAfterActionClaim, resolveAction } = require('../server/game/gameEngine');
 const { finishTurn } = require('../server/game/turnManager');
 const { createRoom, joinRoom, leaveRoom, addBot, findRoom, rooms } = require('../server/rooms/roomManager');
 const { cleanName } = require('../server/security/validation');
@@ -158,6 +158,20 @@ test('finishTurn skips eliminated players and finds the winner', () => {
 
   assert.equal(room.phase, 'GAME_OVER');
   assert.equal(room.winnerId, room.players[0].id);
+});
+
+test('resetLobby returns an ended round to lobby without starting it', () => {
+  const room = makeRoom(['host', 'guest']);
+  startGame(room);
+  room.phase = 'GAME_OVER';
+  room.winnerId = room.players[0].id;
+
+  resetLobby(room);
+
+  assert.equal(room.started, false);
+  assert.equal(room.phase, 'LOBBY');
+  assert.equal(room.winnerId, null);
+  assert.equal(room.players.every(player => player.cards.length === 0), true);
 });
 
 function makeRoom(names) {

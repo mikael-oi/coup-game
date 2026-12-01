@@ -146,6 +146,26 @@ function startGame(room) {
     room.log = ['بدأت جولة جديدة!'];
 }
 
+function resetLobby(room) {
+    room.started = false;
+    room.phase = 'LOBBY';
+    room.deck = [];
+    room.pendingInfluence = null;
+    room.continuation = null;
+    room.turnIndex = 0;
+    room.pending = null;
+    room.exchange = null;
+    room.reactions = {};
+    room.winnerId = null;
+    room.treasury = 30;
+    room.players.forEach(player => {
+        player.coins = 2;
+        player.eliminated = false;
+        player.cards = [];
+    });
+    room.log = ['انتهت الجولة؛ بانتظار المضيف لبدء جولة جديدة!'];
+}
+
 function performAction(room, actor, type, targetId) {
     room.reactions = {};
     if (type === 'income') {
@@ -181,5 +201,6 @@ module.exports = {
     performAction,
     resolveAction,
     resolveChallenge,
-    startGame
+    startGame,
+    resetLobby
 };

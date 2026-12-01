@@ -166,8 +166,14 @@ async function apiPost(path, body) {
                     const winner = room.players.find(p => p.id === room.winnerId);
                     document.getElementById('gameover-icon').textContent = room.winnerId === me ? '👑' : '💀';
                     document.getElementById('gameover-title').textContent = room.winnerId === me ? 'لقد فزت!' : `فاز ${winner ? winner.name : ''}`;
-                    document.getElementById('gameover-desc').textContent = room.hostId === me ? 'يمكنك بدء جولة جديدة.' : 'بانتظار المضيف لبدء جولة جديدة.';
-                    document.querySelector('#modal-gameover button').classList.toggle('hidden', room.hostId !== me);
+                    document.getElementById('gameover-desc').textContent = room.hostId === me
+                        ? 'يمكنك العودة إلى غرفة الانتظار وبدء الجولة التالية.'
+                        : 'بانتظار المضيف للعودة إلى غرفة الانتظار.';
+                    const gameOverButton = document.querySelector('#modal-gameover button');
+                    gameOverButton.textContent = currentLanguage === 'ar'
+                        ? 'العودة إلى غرفة الانتظار 🔄'
+                        : 'Back to waiting room 🔄';
+                    gameOverButton.classList.toggle('hidden', room.hostId !== me);
                     show('modal-gameover', true);
                 } else show('modal-gameover', false);
                 renderAll();
