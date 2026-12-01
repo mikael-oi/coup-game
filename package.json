@@ -1,0 +1,13 @@
+{
+  "name": "coup-game",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test test/*.test.js",
+    "build:css": "tailwindcss -i ./client/css/tailwind.input.css -o ./client/css/style.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>انقلاب (COUP) - عالم المقاومة</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/menu.css">
+    <link rel="stylesheet" href="/css/table.css">
+    <link rel="stylesheet" href="/css/arena.css">
+    
+</head>
+<body class="table-theme flex flex-col min-h-screen">
+
+    <!-- Top Header -->
+    <header class="bg-slate-950/90 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30 backdrop-blur-md">
+        <button id="menu-toggle" type="button" class="menu-toggle" onclick="toggleSideMenu()" aria-label="فتح القائمة" aria-controls="side-menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-red-600 to-red-900 flex items-center justify-center border border-red-400 shadow-lg shadow-red-900/50">
+                <span class="font-sci font-black text-xl text-white">C</span>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-xl md:text-2xl font-black tracking-wide text-white"><span data-i18n="gameTitle">انقلاب</span> <span class="font-sci text-red-500 text-lg">COUP</span></h1>
+                    <span class="text-xs bg-red-950 text-red-300 border border-red-800 px-2 py-0.5 rounded-full hidden sm:inline-block" data-i18n="worldTitle">عالم المقاومة</span>
+                </div>
+                <p class="text-xs text-slate-400" data-i18n="subtitle">هويات سرية • استنتاج • خداع</p>
+            </div>
+        </div>
+
+        <div id="menu-backdrop" class="menu-backdrop" onclick="toggleSideMenu(false)" aria-hidden="true"></div>
+        <nav id="side-menu" class="side-menu" aria-label="القائمة الجانبية" aria-hidden="true">
+            <div class="side-menu-header">
+                <h2>القائمة</h2>
+                <button id="side-menu-close" type="button" class="side-menu-close" onclick="toggleSideMenu(false)" aria-label="إغلاق القائمة">&times;</button>
+            </div>
+            <div class="side-menu-items">
+            <!-- Card Deck Indicator -->
+            <div class="menu-deck-counter bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-lg flex items-center gap-2 text-xs md:text-sm">
+                <span class="menu-deck-label">🃏 <span data-i18n="courtDeck">الكروت</span>:</span>
+                <span id="deck-count" class="font-bold text-amber-400">4</span>
+            </div>
+
+            <!-- Sound Toggle -->
+            <button id="btn-sound" onclick="toggleSound()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 p-2 rounded-lg text-slate-200 transition" title="تشغيل/كتم الصوت">
+                🔊
+            </button>
+
+            <div class="lang-switch" aria-label="Language">
+                <button id="lang-ar" type="button" class="active" onclick="setLanguage('ar')">عربي</button>
+                <button id="lang-en" type="button" onclick="setLanguage('en')">EN</button>
+            </div>
+
+            <!-- Cheat Sheet Toggle -->
+            <button onclick="toggleModal('modal-guide'); toggleSideMenu(false)" class="bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/50 text-amber-300 px-3 py-1.5 rounded-lg text-xs md:text-sm font-bold flex items-center gap-1.5 transition">
+                <span>📜</span>
+                <span data-i18n="guide">دليل القوانين</span>
+            </button>
+
+            <button onclick="toggleModal('modal-library'); toggleSideMenu(false)" class="bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/50 text-sky-300 px-3 py-1.5 rounded-lg text-xs md:text-sm font-bold flex items-center gap-1.5 transition">
+                <span>🗂️</span>
+                <span data-i18n="gameMaterials">مواد اللعبة</span>
+            </button>
+
+            <!-- Restart Button -->
+            <button id="menu-new-game" onclick="toggleSideMenu(false); startLocalNewGame()" class="bg-red-700 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs md:text-sm font-bold shadow transition">
+                <span data-i18n="newGame">لعبة جديدة</span>
+            </button>
+            <button id="menu-exit-game" onclick="exitGame()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-3 py-1.5 rounded-lg text-xs md:text-sm font-bold transition">
+                <span data-i18n="exitGame">الخروج من اللعبة</span>
+            </button>
+            </div>
+        </nav>
+        </div>
+    </header>
+
+    <!-- Main Game Arena -->
+    <main id="main-content">
+
+        <!-- Oval table with the opponents seated around it -->
+        <section class="table-stage" id="game-overview" aria-label="طاولة اللعب">
+            <div id="table-wrap">
+                <div class="table-rim"><div class="table-felt"></div></div>
+
+                <button type="button" id="floating-add-bot" class="floating-add-bot" onclick="addNetworkBot()">
+                    <span class="plus">+</span><span data-i18n="addBot">إضافة بوت</span>
+                </button>
+
+                <div class="table-center">
+                    <div class="pot-label" id="pot-label">الكروت</div>
+                    <div class="pot-pill"><img src="/coins/coin_1.png" alt=""><span id="pot-value">0</span></div>
+                    <div class="pot-sub" id="pot-sub"></div>
+                </div>
+
+                <div id="bots-container">
+                    <!-- Opponent seats injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Turn message + challenge / block buttons -->
+        <section class="stage-banner">
+            <div class="game-live-status" aria-live="polite" aria-atomic="true">
+                <span id="turn-indicator" class="turn-chip" data-i18n="preparing">جاري التحضير...</span>
+                <div id="stage-content">
+                    <h2 id="stage-title" data-i18n="welcomeStage">مرحباً بك في لعبة انقلاب!</h2>
+                    <p id="stage-desc" data-i18n="welcomeDesc">اجمع العملات، اخدع خصومك، واقضِ على نفوذهم لتكون الناجي الأخير.</p>
+                </div>
+            </div>
+            <div id="reaction-controls" class="hidden flex-wrap items-center justify-center gap-2 w-full">
+                <!-- Injected dynamically during lobby and reaction phases -->
+            </div>
+        </section>
+
+        <!-- Human player: profile, hand and actions -->
+        <section id="game-layout">
+        <section id="human-section">
+            <div class="human-dock">
+                <div class="human-profile">
+                    <div class="human-me">
+                        <div class="human-avatar-wrap" id="human-avatar-wrap">
+                            <button type="button" class="human-avatar" onclick="openAvatarPicker()" aria-label="تغيير صورة اللاعب" title="اضغط لتغيير صورتك">
+                                <img src="/avatar/avatar-01.png" alt="">
+                            </button>
+                        </div>
+                        <h3 id="human-player-name" class="human-name" data-i18n="you">أنت (القائد)</h3>
+                        <div id="human-status-badge" class="text-xs text-emerald-400 font-semibold">في اللعبة</div>
+                        <div id="room-status" class="hidden text-xs text-slate-400" aria-live="polite"></div>
+                        <div class="human-coins-plate"><div id="human-coins" class="coin-display"></div></div>
+                        <div id="human-influence"></div>
+                    </div>
+                    <div id="human-cards">
+                        <!-- Cards rendered via JS -->
+                    </div>
+                </div>
+
+                <div class="human-actions">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-300" data-i18n="chooseMove">⚡ اختر حركتك في دورك:</span>
+                        <span id="mandatory-coup-warning" class="hidden text-xs font-bold text-red-400 animate-bounce">⚠️ لديك 10+ عملات! الانقلاب إجباري!</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <!-- General Actions -->
+                        <button id="act-income" onclick="initiateAction('income')" class="btn-action bg-slate-800 hover:bg-slate-700 border border-slate-600 p-2.5 rounded-xl text-start flex flex-col justify-between">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="font-bold text-sm text-white" data-i18n="income">دخل</span>
+                                <span class="action-coin text-xs font-bold text-amber-400"><span>+1</span><img src="/coins/coin_1.png" alt=""></span>
+                            </div>
+                            <span class="text-[11px] text-slate-400 mt-1" data-i18n="incomeHint">آمن — لا يمكن صدّه أو تحديه</span>
+                        </button>
+
+                        <button id="act-foreign_aid" onclick="initiateAction('foreign_aid')" class="btn-action bg-slate-800 hover:bg-slate-700 border border-slate-600 p-2.5 rounded-xl text-start flex flex-col justify-between">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="font-bold text-sm text-white" data-i18n="foreignAid">مساعدة خارجية</span>
+                                <span class="action-coin text-xs font-bold text-amber-400"><span>+2</span><img src="/coins/coin_1.png" alt=""></span>
+                            </div>
+                            <span class="text-[11px] text-slate-400 mt-1" data-i18n="foreignAidHint">يمكن للدوق صدّها</span>
+                        </button>
+
+                        <button id="act-coup" onclick="initiateAction('coup')" class="btn-action bg-gradient-to-br from-red-900 to-red-950 hover:from-red-800 hover:to-red-900 border border-red-500 p-2.5 rounded-xl text-start flex flex-col justify-between col-span-2 sm:col-span-2">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="font-black text-sm text-red-200" data-i18n="coup">انقلاب (COUP)</span>
+                                <span class="action-coin text-xs font-bold text-red-300"><span>-7</span><img src="/coins/coin_1.png" alt=""></span>
+                            </div>
+                            <span class="text-[11px] text-red-300/80 mt-1" data-i18n="coupHint">إسقاط نفوذ خصم فوراً — لا يمكن صدّه أو تحديه</span>
+                        </button>
+
+                        <!-- Character Actions -->
+                        <button id="act-tax" onclick="initiateAction('tax')" class="btn-action bg-purple-950/70 hover:bg-purple-900/70 border border-purple-500/60 p-2.5 rounded-xl text-start flex flex-col justify-between">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="action-label font-bold text-sm text-purple-200"><img class="action-logo" src="/characters/duke_card.jfif" alt=""><span data-i18n="tax">ضريبة (الدوق)</span></span>
+                                <span class="action-coin text-xs font-bold text-amber-400"><span>+3</span><img src="/coins/coin_1.png" alt=""></span>
+                            </div>
+                            <span class="text-[11px] text-purple-300/70 mt-1" data-i18n="taxHint">ادّعِ أنك الدوق</span>
+                        </button>
+
+                        <button id="act-assassinate" onclick="initiateAction('assassinate')" class="btn-action bg-zinc-900 hover:bg-zinc-800 border border-red-500/50 p-2.5 rounded-xl text-start flex flex-col justify-between">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="action-label font-bold text-sm text-red-300"><img class="action-logo" src="/characters/assassin_card.jfif" alt=""><span data-i18n="assassinate">اغتيال (القاتل)</span></span>
+                                <span class="action-coin text-xs font-bold text-red-400"><span>-3</span><img src="/coins/coin_1.png" alt=""></span>
+                            </div>
+                            <span class="text-[11px] text-zinc-400 mt-1" data-i18n="assassinateHint">تصدّه الكونتيسة</span>
+                        </button>
+
+                        <button id="act-steal" onclick="initiateAction('steal')" class="btn-action bg-sky-950/70 hover:bg-sky-900/70 border border-sky-500/60 p-2.5 rounded-xl text-start flex flex-col justify-between">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="action-label font-bold text-sm text-sky-200"><img class="action-logo" src="/characters/captain_card.jfif" alt=""><span data-i18n="steal">سرقة (القبطان)</span></span>
+                                <span class="action-coin text-xs font-bold text-amber-400"><span>+2</span><img src="/coins/coin_1.png" alt=""></span>
+                            </div>
+                            <span class="text-[11px] text-sky-300/70 mt-1" data-i18n="stealHint">يصدّها القبطان أو السفير</span>
+                        </button>
+
+                        <button id="act-exchange" onclick="initiateAction('exchange')" class="btn-action bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-500/60 p-2.5 rounded-xl text-start flex flex-col justify-between">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="action-label font-bold text-sm text-emerald-200"><img class="action-logo" src="/characters/ambassador_card.jfif" alt=""><span data-i18n="exchange">تبادل (السفير)</span></span>
+                                <span class="text-xs font-bold text-emerald-400">🃏 🔄</span>
+                            </div>
+                            <span class="text-[11px] text-emerald-300/70 mt-1" data-i18n="exchangeHint">اسحب بطاقتين وبدّل أوراقك</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </section>
+
+        <!-- Event Log -->
+        <div id="event-log-panel" class="p-3 flex-col">
+            <div class="log-head flex items-center justify-between border-b border-slate-800 pb-2 mb-2" onclick="document.getElementById('event-log-panel').classList.toggle('collapsed')">
+                <span class="text-xs font-bold text-slate-300 uppercase tracking-wider" data-i18n="eventLog">📡 سجل الأحداث</span>
+                <span class="text-[11px] text-slate-400" data-i18n="live">مباشر</span>
+            </div>
+            <div id="game-log" class="flex-1 overflow-y-auto space-y-1.5 text-xs md:text-sm pe-1">
+                <!-- Logs injected here -->
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL 1: Target Selection -->
+    <div id="modal-target" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-red-500/60 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 id="target-modal-title" class="text-xl font-black text-white mb-2"></h3>
+            <p id="target-modal-desc" class="text-sm text-slate-300 mb-4"></p>
+            <div id="target-list" class="space-y-2.5 mb-5">
+                <!-- Targets injected here -->
+            </div>
+            <button onclick="closeTargetModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl font-bold transition" data-i18n="cancel">
+                إلغاء
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Lose Influence -->
+    <div id="modal-lose-influence" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-red-600 rounded-2xl max-w-lg w-full p-6 text-center shadow-2xl">
+            <div class="text-4xl mb-2">💀</div>
+            <h3 class="text-xl font-black text-red-400 mb-1" data-i18n="loseTitle">لقد خسرت نفوذاً!</h3>
+            <p id="lose-influence-reason" class="text-sm text-slate-300 mb-5"></p>
+            <div id="lose-influence-cards" class="flex justify-center gap-4 mb-2">
+                <!-- Player's active cards injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Ambassador Exchange -->
+    <div id="modal-exchange" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-emerald-500 rounded-2xl max-w-2xl w-full p-6 text-center shadow-2xl">
+            <div class="text-3xl mb-1" data-i18n="exchangeTitle">📜 السفير - تبادل الكروت</div>
+            <p id="exchange-instruction" class="text-sm text-slate-300 mb-5"></p>
+            <div id="exchange-cards-pool" class="flex flex-wrap justify-center gap-3 mb-6">
+                <!-- Pool cards injected here -->
+            </div>
+            <button id="btn-confirm-exchange" onclick="confirmExchange()" disabled class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white px-8 py-3 rounded-xl font-black text-base shadow-lg transition" data-i18n="confirmChoice">
+                تأكيد الاختيار
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Game Over -->
+    <div id="modal-gameover" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-amber-500 rounded-2xl max-w-md w-full p-8 text-center shadow-2xl">
+            <div id="gameover-icon" class="text-6xl mb-3">🏆</div>
+            <h2 id="gameover-title" class="text-2xl font-black text-white mb-2"></h2>
+            <p id="gameover-desc" class="text-slate-300 mb-6"></p>
+            <button onclick="startLocalNewGame()" class="w-full bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white py-3.5 rounded-xl font-black text-lg shadow-lg transition" data-i18n="playAgain">
+                العب مجدداً 🔄
+            </button>
+        </div>
+    </div>
+
+    <!-- Avatar picker for changing the player's look during a game -->
+    <div id="modal-avatar-picker" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[60] hidden items-center justify-center p-4">
+        <div class="avatar-picker-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-picker-title">
+            <div class="avatar-picker-heading">
+                <h2 id="avatar-picker-title" data-i18n="chooseAvatar">اختر صورتك</h2>
+                <button type="button" onclick="toggleModal('modal-avatar-picker')" aria-label="إغلاق">&times;</button>
+            </div>
+            <p class="avatar-picker-description" data-i18n="avatarChange">اختر صورة جديدة لشخصيتك.</p>
+            <div id="avatar-picker-options" class="avatar-picker-grid"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: Player Name / Welcome -->
+    <div id="modal-welcome" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[60] flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-red-500/60 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-7 text-center shadow-2xl shadow-red-950/40">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-red-600 to-amber-600 flex items-center justify-center border border-red-300 shadow-lg">
+                <span class="font-sci font-black text-3xl text-white">C</span>
+            </div>
+            <h2 class="text-2xl md:text-3xl font-black text-white mb-2" data-i18n="welcomeTitle">مرحباً بك في انقلاب</h2>
+            <p class="text-sm text-slate-300 mb-6" data-i18n="welcomePrompt">اكتب اسمك وأنشئ غرفة أو انضم لأصدقائك وابدأ اللعب.</p>
+            <form onsubmit="submitPlayerName(event)">
+                <label for="player-name-input" class="block text-start text-xs font-bold text-slate-400 mb-2" data-i18n="playerName">اسم اللاعب</label>
+                <input id="player-name-input" type="text" maxlength="20" autocomplete="name" placeholder="مثلاً: علي"
+                    class="w-full bg-slate-950 border border-slate-600 focus:border-red-500 focus:ring-2 focus:ring-red-500/30 outline-none rounded-xl px-4 py-3 text-center text-lg font-bold text-white placeholder:text-slate-600 transition">
+                <fieldset class="avatar-picker-fieldset">
+                    <legend data-i18n="chooseAvatar">اختر صورتك</legend>
+                    <div id="welcome-avatar-options" class="avatar-picker-grid"></div>
+                </fieldset>
+                <div class="grid grid-cols-2 gap-2 mt-4">
+                    <button type="submit" name="roomAction" value="create" class="bg-red-700 hover:bg-red-600 text-white py-3 rounded-xl font-black transition" data-i18n="createRoom">إنشاء غرفة</button>
+                    <button type="submit" name="roomAction" value="join" class="bg-sky-700 hover:bg-sky-600 text-white py-3 rounded-xl font-black transition" data-i18n="joinRoom">انضمام لغرفة</button>
+                </div>
+                <input id="room-code-input" type="text" maxlength="6" dir="ltr" placeholder="CODE"
+                    class="mt-3 w-full bg-slate-950 border border-slate-600 rounded-xl px-3 py-3 text-center font-black tracking-widest text-white uppercase">
+                <p id="name-error" class="hidden text-xs text-red-400 mt-2 text-start" data-i18n="nameError">يرجى كتابة اسمك أولاً.</p>
+                <p id="room-error" class="hidden text-xs text-red-400 mt-2 text-start"></p>
+                <button type="submit" name="roomAction" value="local" class="mt-4 w-full bg-emerald-700 hover:bg-emerald-600 text-white py-3 rounded-xl font-black transition">
+                    <span aria-hidden="true">🤖</span>
+                    <span data-i18n="botGame">العب مع البوتات</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 6: Cheat Sheet / Reference Guide -->
+    <div id="modal-guide" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-600 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                <h3 class="text-xl font-black text-amber-400" data-i18n="guideTitle">📜 دليل الشخصيات وقوانين الانقلاب (Coup)</h3>
+                <button onclick="toggleModal('modal-guide')" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
+            </div>
+
+            <!-- Arabic guide -->
+            <div data-lang="ar" class="space-y-4 text-sm text-slate-200">
+                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                    <h4 class="font-bold text-red-400 mb-1">🎯 فكرة اللعبة والهدف:</h4>
+                    <p class="text-slate-300 leading-relaxed">يبدأ كل لاعب بـ <strong>عملتين</strong> و<strong>بطاقتي نفوذ سريتين</strong>. يمكنك تنفيذ حركات الشخصيات حتى لو لم تكن تملك البطاقة (<strong>الخداع</strong>)، لكن إذا <strong>تحدّاك</strong> أحد اللاعبين وكُشف كذبك فستخسر بطاقة! أما إذا كنت صادقاً فسيخسر المتحدّي بطاقة. آخر لاعب يملك بطاقة نفوذ يفوز.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-start border-collapse">
+                        <thead>
+                            <tr class="bg-slate-800 text-amber-300 text-xs">
+                                <th class="p-2.5 text-start">الشخصية</th>
+                                <th class="p-2.5 text-start">القدرة (الحركة)</th>
+                                <th class="p-2.5 text-start">الصد (الدفاع)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 text-xs md:text-sm">
+                            <tr class="bg-purple-950/30"><td class="p-2.5 font-bold text-purple-300">👑 الدوق (Duke)</td><td class="p-2.5"><strong>ضريبة:</strong> خذ 3 عملات من الخزينة.</td><td class="p-2.5">يصد <strong>المساعدة الخارجية</strong>.</td></tr>
+                            <tr class="bg-zinc-900/60"><td class="p-2.5 font-bold text-red-400">🗡️ القاتل (Assassin)</td><td class="p-2.5"><strong>اغتيال:</strong> ادفع 3 عملات لإسقاط بطاقة خصم.</td><td class="p-2.5 text-slate-500">لا يوجد</td></tr>
+                            <tr class="bg-sky-950/30"><td class="p-2.5 font-bold text-sky-300">⚓ القبطان (Captain)</td><td class="p-2.5"><strong>سرقة:</strong> اسرق عملتين من لاعب آخر.</td><td class="p-2.5">يصد <strong>السرقة</strong>.</td></tr>
+                            <tr class="bg-emerald-950/30"><td class="p-2.5 font-bold text-emerald-300">📜 السفير (Ambassador)</td><td class="p-2.5"><strong>تبادل:</strong> اسحب بطاقتين من رزمة الكروت وبدّل أوراقك.</td><td class="p-2.5">يصد <strong>السرقة</strong>.</td></tr>
+                            <tr class="bg-red-950/40"><td class="p-2.5 font-bold text-rose-300">🌹 الكونتيسة (Contessa)</td><td class="p-2.5 text-slate-500">لا يوجد</td><td class="p-2.5">تصد <strong>الاغتيال</strong>.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                    <div class="bg-slate-800/70 p-3 rounded-xl"><span class="font-bold text-white block mb-1">🪙 الدخل (Income):</span>خذ عملة واحدة. لا يمكن لأحد صدّها أو تحدّيها.</div>
+                    <div class="bg-slate-800/70 p-3 rounded-xl"><span class="font-bold text-white block mb-1">💰 مساعدة خارجية:</span>خذ عملتين. يمكن لأي لاعب يدّعي <strong>الدوق</strong> صدّها.</div>
+                    <div class="bg-red-950/50 border border-red-800/50 p-3 rounded-xl"><span class="font-bold text-red-300 block mb-1">💥 الانقلاب (Coup):</span>ادفع 7 عملات لإسقاط بطاقة خصم. إجباري عند امتلاك 10 عملات أو أكثر.</div>
+                </div>
+            </div>
+
+            <!-- English guide -->
+            <div data-lang="en" class="space-y-4 text-sm text-slate-200">
+                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                    <h4 class="font-bold text-red-400 mb-1">🎯 Idea and goal:</h4>
+                    <p class="text-slate-300 leading-relaxed">Each player starts with <strong>2 coins</strong> and <strong>2 hidden influence cards</strong>. You may use any character's action even if you do not hold the card (<strong>bluffing</strong>), but if another player <strong>challenges</strong> you and you are caught lying, you lose a card! If you were honest, the challenger loses a card instead. The last player holding an influence card wins.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-start border-collapse">
+                        <thead>
+                            <tr class="bg-slate-800 text-amber-300 text-xs">
+                                <th class="p-2.5 text-start">Character</th>
+                                <th class="p-2.5 text-start">Action</th>
+                                <th class="p-2.5 text-start">Block</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 text-xs md:text-sm">
+                            <tr class="bg-purple-950/30"><td class="p-2.5 font-bold text-purple-300">👑 Duke</td><td class="p-2.5"><strong>Tax:</strong> take 3 coins from the treasury.</td><td class="p-2.5">Blocks <strong>Foreign Aid</strong>.</td></tr>
+                            <tr class="bg-zinc-900/60"><td class="p-2.5 font-bold text-red-400">🗡️ Assassin</td><td class="p-2.5"><strong>Assassinate:</strong> pay 3 coins to remove an opponent's card.</td><td class="p-2.5 text-slate-500">None</td></tr>
+                            <tr class="bg-sky-950/30"><td class="p-2.5 font-bold text-sky-300">⚓ Captain</td><td class="p-2.5"><strong>Steal:</strong> take 2 coins from another player.</td><td class="p-2.5">Blocks <strong>Stealing</strong>.</td></tr>
+                            <tr class="bg-emerald-950/30"><td class="p-2.5 font-bold text-emerald-300">📜 Ambassador</td><td class="p-2.5"><strong>Exchange:</strong> draw 2 cards from the court and swap your hand.</td><td class="p-2.5">Blocks <strong>Stealing</strong>.</td></tr>
+                            <tr class="bg-red-950/40"><td class="p-2.5 font-bold text-rose-300">🌹 Contessa</td><td class="p-2.5 text-slate-500">None</td><td class="p-2.5">Blocks <strong>Assassination</strong>.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                    <div class="bg-slate-800/70 p-3 rounded-xl"><span class="font-bold text-white block mb-1">🪙 Income:</span>Take 1 coin. Cannot be blocked or challenged.</div>
+                    <div class="bg-slate-800/70 p-3 rounded-xl"><span class="font-bold text-white block mb-1">💰 Foreign Aid:</span>Take 2 coins. Any player claiming the <strong>Duke</strong> may block it.</div>
+                    <div class="bg-red-950/50 border border-red-800/50 p-3 rounded-xl"><span class="font-bold text-red-300 block mb-1">💥 Coup:</span>Pay 7 coins to remove an opponent's card. Mandatory with 10 or more coins.</div>
+                </div>
+            </div>
+
+            <button onclick="toggleModal('modal-guide')" class="mt-6 w-full bg-amber-600 hover:bg-amber-500 text-slate-950 font-black py-2.5 rounded-xl transition" data-i18n="gotIt">
+                فهمت، لنبدأ اللعب!
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 7: Game Materials -->
+    <div id="modal-library" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="asset-library-modal" role="dialog" aria-modal="true" aria-labelledby="library-title">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-3">
+                <h2 id="library-title" class="text-xl font-black text-sky-300" data-i18n="materialsTitle">مواد اللعبة</h2>
+                <button type="button" onclick="toggleModal('modal-library')" class="text-slate-400 hover:text-white text-2xl font-bold" aria-label="إغلاق">&times;</button>
+            </div>
+            <p class="text-sm text-slate-300 mb-5" data-i18n="materialsIntro">بطاقات وعملات ومراجع جاهزة للعرض والطباعة.</p>
+
+            <section class="asset-library-section">
+                <h3 class="asset-library-heading" data-i18n="charactersLabel">بطاقات الشخصيات</h3>
+                <div class="asset-gallery asset-gallery-cards">
+                    <figure class="asset-tile"><a href="/characters/duke_card.jfif" target="_blank" rel="noopener"><img src="/characters/duke_card.jfif" alt="بطاقة الدوق" loading="lazy"></a><figcaption>الدوق · Duke</figcaption></figure>
+                    <figure class="asset-tile"><a href="/characters/assassin_card.jfif" target="_blank" rel="noopener"><img src="/characters/assassin_card.jfif" alt="بطاقة القاتل" loading="lazy"></a><figcaption>القاتل · Assassin</figcaption></figure>
+                    <figure class="asset-tile"><a href="/characters/contessa_card.jfif" target="_blank" rel="noopener"><img src="/characters/contessa_card.jfif" alt="بطاقة الكونتيسة" loading="lazy"></a><figcaption>الكونتيسة · Contessa</figcaption></figure>
+                    <figure class="asset-tile"><a href="/characters/captain_card.jfif" target="_blank" rel="noopener"><img src="/characters/captain_card.jfif" alt="بطاقة القبطان" loading="lazy"></a><figcaption>القبطان · Captain</figcaption></figure>
+                    <figure class="asset-tile"><a href="/characters/ambassador_card.jfif" target="_blank" rel="noopener"><img src="/characters/ambassador_card.jfif" alt="بطاقة السفير" loading="lazy"></a><figcaption>السفير · Ambassador</figcaption></figure>
+                    <figure class="asset-tile"><a href="/characters/card_back.png" target="_blank" rel="noopener"><img src="/characters/card_back.png" alt="ظهر بطاقة الشخصية" loading="lazy"></a><figcaption>ظهر البطاقة · Card back</figcaption></figure>
+                </div>
+                <h4 class="asset-library-subheading" data-i18n="characterSheets">أوراق بطاقات الشخصيات للطباعة</h4>
+                <div class="asset-gallery asset-gallery-sheets">
+                    <a class="asset-sheet-link" href="/characters/printable_characters_sheet_1_A4.png" download="coup-characters-sheet-1.png"><img src="/characters/printable_characters_sheet_1_A4.png" alt="ورقة طباعة بطاقات الشخصيات الأولى" loading="lazy"><span>ورقة 1</span></a>
+                    <a class="asset-sheet-link" href="/characters/printable_characters_sheet_2_A4.png" download="coup-characters-sheet-2.png"><img src="/characters/printable_characters_sheet_2_A4.png" alt="ورقة طباعة بطاقات الشخصيات الثانية" loading="lazy"><span>ورقة 2</span></a>
+                </div>
+            </section>
+
+            <section class="asset-library-section">
+                <h3 class="asset-library-heading" data-i18n="coinsLabel">العملات</h3>
+                <div class="asset-gallery asset-gallery-coins">
+                    <figure class="asset-tile"><a href="/coins/coin_1.png" target="_blank" rel="noopener"><img src="/coins/coin_1.png" alt="عملة واحدة" loading="lazy"></a><figcaption>1</figcaption></figure>
+                    <figure class="asset-tile"><a href="/coins/coin_5.png" target="_blank" rel="noopener"><img src="/coins/coin_5.png" alt="خمس عملات" loading="lazy"></a><figcaption>5</figcaption></figure>
+                    <figure class="asset-tile"><a href="/coins/coin_10.png" target="_blank" rel="noopener"><img src="/coins/coin_10.png" alt="عشر عملات" loading="lazy"></a><figcaption>10</figcaption></figure>
+                    <figure class="asset-tile"><a href="/coins/coin_15.png" target="_blank" rel="noopener"><img src="/coins/coin_15.png" alt="خمس عشرة عملة" loading="lazy"></a><figcaption>15</figcaption></figure>
+                </div>
+                <h4 class="asset-library-subheading" data-i18n="coinSheet">ورقة العملات للطباعة</h4>
+                <a class="asset-sheet-link asset-coin-sheet" href="/coins/printable_coins_sheet_A4.png" download="coup-coins-sheet.png"><img src="/coins/printable_coins_sheet_A4.png" alt="ورقة طباعة العملات" loading="lazy"><span>تنزيل ورقة العملات</span></a>
+            </section>
+
+            <section class="asset-library-section">
+                <h3 class="asset-library-heading" data-i18n="referencesLabel">القواعد والمراجع</h3>
+                <div class="asset-gallery asset-gallery-sheets">
+                    <figure class="asset-tile"><a href="/rules_and_reference/player_reference_card.png" target="_blank" rel="noopener"><img src="/rules_and_reference/player_reference_card.png" alt="بطاقة مرجعية للاعب" loading="lazy"></a><figcaption>بطاقة مرجعية للاعبين</figcaption></figure>
+                    <figure class="asset-tile"><a href="/rules_and_reference/rulebook_page_1.png" target="_blank" rel="noopener"><img src="/rules_and_reference/rulebook_page_1.png" alt="صفحة القواعد الأولى" loading="lazy"></a><figcaption>صفحة القواعد 1</figcaption></figure>
+                    <figure class="asset-tile"><a href="/rules_and_reference/rulebook_page_2.png" target="_blank" rel="noopener"><img src="/rules_and_reference/rulebook_page_2.png" alt="صفحة القواعد الثانية" loading="lazy"></a><figcaption>صفحة القواعد 2</figcaption></figure>
+                    <figure class="asset-tile"><a href="/rules_and_reference/gameplay_reference_en.png" target="_blank" rel="noopener"><img src="/rules_and_reference/gameplay_reference_en.png" alt="مرجع اللعب باللغة الإنجليزية" loading="lazy"></a><figcaption data-i18n="gameplayReferenceEn">مرجع اللعب بالإنجليزية</figcaption></figure>
+                    <figure class="asset-tile"><a href="/rules_and_reference/gameplay_reference_ar.png" target="_blank" rel="noopener"><img src="/rules_and_reference/gameplay_reference_ar.png" alt="مرجع اللعب باللغة العربية" loading="lazy"></a><figcaption data-i18n="gameplayReferenceAr">مرجع اللعب بالعربية</figcaption></figure>
+                </div>
+                <a class="asset-download-link" href="/rules_and_reference/rulebook_arabic.md" download="coup-rulebook-arabic.md" data-i18n="downloadArabicRules">تنزيل دليل القواعد بالعربية</a>
+            </section>
+        </div>
+    </div>
+
+    <script src="/js/main.js"></script>
+    <script src="/js/socket.js"></script>
+    <script src="/js/game.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/lobby.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+/* ==========================================================
+   Arena layout (desktop): clean oval table, seats on the rim,
+   status banner inside the felt. Loaded last, overrides table.css.
+   ========================================================== */
+@media (min-width: 1000px) {
+    #main-content {
+        --table-w: min(74vw, 1000px, calc((100dvh - 68px - 255px) * 2.3));
+        --table-top: 78px;
+    }
+
+    #table-wrap {
+        left: 47%;
+        top: var(--table-top);
+        width: var(--table-w);
+        aspect-ratio: 2.3 / 1;
+    }
+
+    .table-rim { inset: 9% 5.5%; }
+    .table-felt { inset: 4.5%; }
+    .table-felt::after { top: 82%; }
+
+    .table-center { top: 38%; }
+
+    #table-wrap .table-seat { width: clamp(78px, 7.6vw, 100px); }
+
+    /* status banner lives on the felt, below the treasury */
+    .stage-banner {
+        left: 47%;
+        top: calc(var(--table-top) + var(--table-w) / 2.3 * 0.55);
+        width: min(560px, calc(var(--table-w) * 0.52));
+        padding: 8px 14px;
+        border-radius: 16px;
+        border-color: rgba(120, 235, 255, .4);
+        background: rgba(5, 11, 35, .82);
+        backdrop-filter: blur(8px);
+    }
+    .stage-banner:has(#reaction-controls:not(.hidden)) {
+        width: min(600px, calc(var(--table-w) * 0.6));
+    }
+    #stage-title { font-size: 14px; }
+    #stage-desc { font-size: 11px; line-height: 1.35; }
+}
