@@ -440,7 +440,10 @@ function startLocalDecisionTimer(callback) {
             const humanCanBlock = !state.players[0].eliminated && blockers.some(p => p.id === 0);
 
             if (humanCanBlock) {
-                updateStage(title, desc);
+                updateStage(
+                    currentLanguage === 'ar' ? 'هل تريد صدّ هذه الحركة؟' : 'Block this action?',
+                    ''
+                );
                 startLocalDecisionTimer(() => {
                     if (state.phase !== 'REACTION_ACTION') return;
                     hideReactionControls();
