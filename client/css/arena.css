@@ -25,10 +25,15 @@
 
     /* status banner lives on the felt, below the treasury */
     .stage-banner {
-        left: 47%;
+        left: 50%;
         top: calc(var(--table-top) + var(--table-w) / 2.3 * 0.55);
         width: 520px;
         height: 132px;
+        min-height: 132px;
+        max-height: 132px;
+        transform: translateX(-50%);
+        overflow: hidden;
+        animation: none;
         box-sizing: border-box;
         padding: 8px 14px;
         border-radius: 16px;

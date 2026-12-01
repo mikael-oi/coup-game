@@ -23,7 +23,7 @@ async function apiPost(path, body) {
             return result;
         }
 
-        let lastLogKey = '', lastChallengeKey = '', lastWinnerKey = '', netExchangeKey = '', netSelected = [], networkCardsDealt = false;
+        let lastLogKey = '', lastChallengeKey = '', lastWinnerKey = '', lastStageKey = '', netExchangeKey = '', netSelected = [], networkCardsDealt = false;
         const show = (id, on) => { const m = document.getElementById(id); m.classList.toggle('hidden', !on); m.classList.toggle('flex', on); };
         const netPost = async (path, extra = {}) => {
             if (typeof clearLocalDecisionTimer === 'function') clearLocalDecisionTimer();
@@ -31,6 +31,13 @@ async function apiPost(path, body) {
             catch (error) { updateStage(currentLanguage === 'ar' ? 'تعذر تنفيذ الطلب' : 'Request failed', error.message); }
             await syncNetworkState();
         };
+
+        function updateStableStage(title, desc) {
+            const key = `${title}\u0000${desc}`;
+            if (key === lastStageKey) return;
+            lastStageKey = key;
+            updateStage(title, desc);
+        }
 
         function networkLogClass(message) {
             if (/إقصاء|كشف خداع|كان ادعاء|خسر|فشل|انقلاب|اغتيال|كاذب/i.test(message)) {
@@ -185,7 +192,7 @@ async function apiPost(path, body) {
 
                 const controls = document.getElementById('reaction-controls');
                 if (!room.started) {
-                    updateStage(`غرفة متعددة اللاعبين: ${room.code}`, `عدد اللاعبين: ${room.players.length}/6 (الحد الأدنى 2)`);
+                    updateStableStage(`غرفة متعددة اللاعبين: ${room.code}`, `عدد اللاعبين: ${room.players.length}/6 (الحد الأدنى 2)`);
                     controls.classList.remove('hidden'); controls.classList.add('flex');
                     const addBotButton = room.hostId === me && room.players.length < 6
                         ? `<button onclick="addNetworkBot()" class="bg-violet-700 hover:bg-violet-600 text-white px-5 py-2.5 rounded-xl font-black">🤖 ${t('addBot')}</button>`
@@ -197,7 +204,7 @@ async function apiPost(path, body) {
                 } else if (room.phase === 'GAME_OVER') {
                     controls.classList.add('hidden'); controls.classList.remove('flex');
                     const winner = room.players.find(p => p.id === room.winnerId);
-                    updateStage('انتهت الجولة', `الفائز: ${winner ? winner.name : ''}`);
+                    updateStableStage('انتهت الجولة', `الفائز: ${winner ? winner.name : ''}`);
                     const winnerKey = `${room.winnerId}-${room.code}`;
                     if (winnerKey !== lastWinnerKey) {
                         lastWinnerKey = winnerKey;
@@ -215,14 +222,14 @@ async function apiPost(path, body) {
                         const claimant = room.players.find(player => player.id === challenge.claimantId);
                         const charName = characterName(challenge.char);
                         if (challenge.truthful) {
-                            updateStage(
+                            updateStableStage(
                                 currentLanguage === 'ar' ? 'النتيجة: صادق ✓' : 'Result: Truthful ✓',
                                 currentLanguage === 'ar'
                                     ? `${claimant?.name || ''} يملك بطاقة ${charName}. يخسر ${challenger?.name || 'المتحدّي'} النفوذ.`
                                     : `${claimant?.name || ''} holds ${charName}. ${challenger?.name || 'The challenger'} loses influence.`
                             );
                         } else {
-                            updateStage(
+                            updateStableStage(
                                 currentLanguage === 'ar' ? 'النتيجة: كاذب ✕' : 'Result: Bluff ✕',
                                 currentLanguage === 'ar'
                                     ? `${claimant?.name || ''} لا يملك بطاقة ${charName}. يخسر النفوذ وتلغي الحركة.`
@@ -255,9 +262,9 @@ async function apiPost(path, body) {
                         } else if (lastAction.type === 'steal') {
                             desc = `${name} سرق ${lastAction.amount} عملة — رصيده: ${lastAction.actorCoinsBefore} ← ${lastAction.actorCoinsAfter}`;
                         }
-                        updateStage(title, desc);
+                        updateStableStage(title, desc);
                     } else if (!preserveStageEvent) {
-                        updateStage(`الدور الحالي: ${turnName}`,
+                        updateStableStage(`الدور الحالي: ${turnName}`,
                             `${room.turnPlayerId === me ? 'دورك الآن — اختر حركتك.' : 'بانتظار حركة اللاعب...'}` +
                             (latestEvent ? ` • ${latestEvent}` : ''));
                     }
