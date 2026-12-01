@@ -300,11 +300,11 @@
             const actor = state.players[act.actorId];
             const target = act.targetId !== null ? state.players[act.targetId] : null;
             const title = currentLanguage === 'ar'
-                ? `${actor.name} نفذ: ${getMetaName(meta)}${target ? ` على ${target.name}` : ''}`
-                : `${actor.name} used: ${getMetaName(meta)}${target ? ` on ${target.name}` : ''}`;
+                ? `الدور الحالي: ${actor.name}`
+                : `Current turn: ${actor.name}`;
             const desc = currentLanguage === 'ar'
-                ? `يدّعي أنه يمتلك بطاقة (${characterName(meta.char)}). هل تصدّقه أم تتحدى؟`
-                : `Claims to hold the (${characterName(meta.char)}) card. Do you believe it or challenge it?`;
+                ? `أعلن ${actor.name} ${getMetaName(meta)}${target ? ` ضد ${target.name}` : ''} (يدّعي ${characterName(meta.char)})`
+                : `${actor.name} declared ${getMetaName(meta)}${target ? ` against ${target.name}` : ''} (claims ${characterName(meta.char)})`;
 
             if (act.actorId !== 0 && !state.players[0].eliminated) {
                 updateStage(title, desc);

@@ -43,8 +43,12 @@ async function apiPost(path, body) {
             const latestEvent = room.log?.[0] ? `آخر حدث: ${room.log[0]}` : '';
             let title = '', desc = '', html = '';
             if (ph === 'ACTION_CHALLENGE' && pa) {
-                title = `${byId(pa.actorId)} نفّذ: ${actionNames[pa.type] || pa.type}`;
-                desc = `${currentLanguage === 'ar' ? 'يدّعي بأنه' : 'Claims'} ${characterName(pa.claimedChar)}${pa.targetId ? ` — ${currentLanguage === 'ar' ? 'الهدف:' : 'Target:'} ${byId(pa.targetId)}` : ''}. ${mine ? (currentLanguage === 'ar' ? 'هل تصدّقه؟ يمكنك التحدّي أو الموافقة.' : 'Believe it or challenge?') : (currentLanguage === 'ar' ? 'بانتظار ردود اللاعبين...' : 'Waiting for player responses...')}`;
+                title = currentLanguage === 'ar'
+                    ? `الدور الحالي: ${byId(pa.actorId)}`
+                    : `Current turn: ${byId(pa.actorId)}`;
+                desc = currentLanguage === 'ar'
+                    ? `أعلن ${byId(pa.actorId)} ${actionNames[pa.type] || pa.type}${pa.targetId ? ` ضد ${byId(pa.targetId)}` : ''} (يدّعي ${characterName(pa.claimedChar)})`
+                    : `${byId(pa.actorId)} declared ${actionNames[pa.type] || pa.type}${pa.targetId ? ` against ${byId(pa.targetId)}` : ''} (claims ${characterName(pa.claimedChar)})`;
                 if (mine) html = btn('bg-red-700 hover:bg-red-600', '⚔️ تحدّي', "netPost('/api/respond',{decision:'challenge'})") + btn('bg-slate-700 hover:bg-slate-600', '✅ موافقة', "netPost('/api/respond',{decision:'pass'})");
             } else if (ph === 'BLOCK_RESPONSE' && pa) {
                 const opts = pa.type === 'foreign_aid' ? ['duke'] : pa.type === 'assassinate' ? ['contessa'] : ['captain', 'ambassador'];
